@@ -8,6 +8,7 @@
                 <klippy-state-panel></klippy-state-panel>
                 <system-panel></system-panel>
                 <update-panel></update-panel>
+                <firmware-panel></firmware-panel>
                 <v-row>
                     <v-col v-if="klipperState === 'ready'" class="col-12 col-sm-6 pb-0 pb-md-3">
                         <endstop-panel></endstop-panel>
@@ -29,6 +30,7 @@ import LogfilesPanel from '@/components/panels/Machine/LogfilesPanel.vue'
 import EndstopPanel from '@/components/panels/Machine/EndstopPanel.vue'
 import ConfigFilesPanel from '@/components/panels/Machine/ConfigFilesPanel.vue'
 import SystemPanel from '@/components/panels/Machine/SystemPanel.vue'
+import FirmwarePanel from '@/components/panels/Machine/FirmwarePanel.vue'
 @Component({
     components: {
         SystemPanel,
@@ -37,6 +39,7 @@ import SystemPanel from '@/components/panels/Machine/SystemPanel.vue'
         LogfilesPanel,
         UpdatePanel,
         KlippyStatePanel,
+        FirmwarePanel,
     },
 })
 export default class PageMachine extends Mixins(BaseMixin) {}

@@ -19,7 +19,14 @@ export const getters: GetterTree<SocketState, RootState> = {
         return `${protocol}://${state.hostname}/`
     },
 
-    getWebsocketUrl: (state, getters) => {
-        return state.protocol + ':' + getters['getUrl'] + '/websocket'
+    getWebsocketUrl: (state, getters, rootState) => {
+        const url = state.protocol + ':' + getters['getUrl'] + '/websocket'
+
+        // a websocket handshake can't carry a custom Authorization header, so
+        // the token has to be passed as a query param instead
+        const token = rootState.auth?.token
+        if (!token) return url
+
+        return url + '?access_token=' + encodeURIComponent(token)
     },
 }

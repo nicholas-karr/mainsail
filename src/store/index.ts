@@ -4,8 +4,11 @@ import { actions } from '@/store/actions'
 import { mutations } from '@/store/mutations'
 import { getters } from '@/store/getters'
 import { RootState } from './types'
+import { setAuthToken, setUnauthorizedHandler } from '@/plugins/httpClient'
 
 // load modules
+import { auth } from '@/store/auth'
+import { presence } from '@/store/presence'
 import { socket } from '@/store/socket'
 import { server } from '@/store/server'
 import { printer } from '@/store/printer'
@@ -29,9 +32,11 @@ export const getDefaultState = (): RootState => {
 
 const state = getDefaultState()
 
-export default new Vuex.Store({
+const store = new Vuex.Store({
     state,
     modules: {
+        auth,
+        presence,
         socket,
         server,
         printer,
@@ -45,3 +50,8 @@ export default new Vuex.Store({
     mutations: mutations,
     actions: actions,
 })
+
+setAuthToken(store.state.auth?.token ?? null)
+setUnauthorizedHandler(() => store.dispatch('auth/handleUnauthorized'))
+
+export default store

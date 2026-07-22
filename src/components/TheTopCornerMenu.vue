@@ -7,6 +7,13 @@
                 </v-btn>
             </template>
             <v-list dense>
+                <v-list-item class="minHeight30 pr-2" link @click="checkDialog(restartAll, 'host', 'restartAll')">
+                    <v-list-item-title>{{ $t('App.TopCornerMenu.RestartAll') }}</v-list-item-title>
+                    <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
+                        <v-icon class="mr-2" small>{{ mdiRestartAlert }}</v-icon>
+                    </v-list-item-action>
+                </v-list-item>
+                <v-divider class="mt-0" />
                 <template v-if="klipperState !== 'disconnected'">
                     <v-subheader class="" style="height: auto">
                         {{ $t('App.TopCornerMenu.KlipperControl') }}
@@ -101,7 +108,17 @@ import { Mixins } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import { ServerPowerStateDevice } from '@/store/server/power/types'
 import Panel from '@/components/ui/Panel.vue'
-import { mdiCloseThick, mdiPowerStandby, mdiRestart, mdiPower, mdiToggleSwitch, mdiToggleSwitchOff } from '@mdi/js'
+import httpClient from '@/plugins/httpClient'
+import { AxiosError } from 'axios'
+import {
+    mdiCloseThick,
+    mdiPowerStandby,
+    mdiRestart,
+    mdiRestartAlert,
+    mdiPower,
+    mdiToggleSwitch,
+    mdiToggleSwitchOff,
+} from '@mdi/js'
 import TopCornerMenuService from '@/components/ui/TopCornerMenuService.vue'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import ServiceMixins from '@/components/mixins/services'
@@ -128,6 +145,7 @@ export default class TheTopCornerMenu extends Mixins(BaseMixin, ServiceMixins) {
     mdiCloseThick = mdiCloseThick
     mdiPowerStandby = mdiPowerStandby
     mdiRestart = mdiRestart
+    mdiRestartAlert = mdiRestartAlert
     mdiPower = mdiPower
     mdiToggleSwitch = mdiToggleSwitch
     mdiToggleSwitchOff = mdiToggleSwitchOff
@@ -224,6 +242,25 @@ export default class TheTopCornerMenu extends Mixins(BaseMixin, ServiceMixins) {
 
     executeDialog() {
         this.dialogConfirmation.executableFunction(this.dialogConfirmation.serviceName)
+    }
+
+    async restartAll() {
+        this.showMenu = false
+
+        try {
+            await httpClient.post(this.apiUrl + '/server/printer_services/restart_all', {})
+        } catch (error) {
+            this.$toast.error(this.errorMessage(error))
+            return
+        }
+
+        window.location.reload()
+    }
+
+    errorMessage(error: unknown): string {
+        if (error instanceof AxiosError) return error.response?.data?.error?.message ?? error.message
+
+        return String(error)
     }
 
     klipperRestart() {

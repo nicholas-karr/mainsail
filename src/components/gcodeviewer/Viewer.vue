@@ -261,6 +261,7 @@ import BaseMixin from '../mixins/base'
 import GCodeViewer from '@sindarius/gcodeviewer'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
 import { escapePath, formatFilesize } from '@/plugins/helpers'
+import httpClient from '@/plugins/httpClient'
 import Panel from '@/components/ui/Panel.vue'
 import CodeStream from '@/components/gcodeviewer/CodeStream.vue'
 import type { GCodeViewerInstance } from '@/store/gcodeviewer/types'
@@ -636,7 +637,7 @@ export default class Viewer extends Mixins(BaseMixin) {
         const cancelTokenSource = CancelToken.source()
         this.downloadSnackbar.cancelTokenSource = cancelTokenSource
 
-        const text = await axios
+        const text = await httpClient
             .get(this.apiUrl + '/server/files/' + escapePath(filename), {
                 cancelToken: cancelTokenSource.token,
                 responseType: 'blob',

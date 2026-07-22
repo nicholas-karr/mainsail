@@ -81,6 +81,7 @@ import { mdiFile, mdiInformation, mdiCloseThick } from '@mdi/js'
 import WebcamMixin from '@/components/mixins/webcam'
 import TimelapseRenderingsettingsDialog from '@/components/dialogs/TimelapseRenderingsettingsDialog.vue'
 import TimelapseMixin from '@/components/mixins/timelapse'
+import { withAuthToken } from '@/plugins/httpClient'
 @Component({
     components: { TimelapseRenderingsettingsDialog, Panel, SettingsRow },
 })
@@ -98,7 +99,7 @@ export default class TimelapseStatusPanel extends Mixins(BaseMixin, TimelapseMix
         const frame = this.$store.state.server.timelapse?.lastFrame?.file ?? null
 
         if (frame) {
-            return this.apiUrl + '/server/files/timelapse_frames/' + frame
+            return withAuthToken(this.apiUrl + '/server/files/timelapse_frames/' + frame)
         }
 
         return null

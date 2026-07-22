@@ -41,6 +41,13 @@ import ThemeMixin from '@/components/mixins/theme'
 import ConnectionStatus from '@/components/ui/ConnectionStatus.vue'
 import { mdiConnection, mdiHelp } from '@mdi/js'
 
+// escalating backoff for automatic reconnect attempts, capped so a
+// permanently dead server doesn't get hammered forever
+const RETRY_CHECK_INTERVAL_MS = 250
+const MIN_RETRY_INTERVAL_MS = 1500
+const MAX_RETRY_INTERVAL_MS = 18000
+const RETRY_BACKOFF_MULTIPLIER = 1.5
+
 @Component({
     components: {
         ConnectionStatus,
@@ -51,6 +58,9 @@ export default class TheConnectingDialog extends Mixins(BaseMixin, ThemeMixin) {
     mdiHelp = mdiHelp
 
     counter = 0
+    retryIntervalMs = MIN_RETRY_INTERVAL_MS
+    lastRetryAt = 0
+    retryCheckTimer: number | null = null
 
     get hostname() {
         return this.$store.state.socket.hostname
@@ -100,8 +110,29 @@ export default class TheConnectingDialog extends Mixins(BaseMixin, ThemeMixin) {
         return `https://docs.mainsail.xyz/faq/mainsail_errors/connection-${this.connectionFailedMessage?.toLowerCase()}`
     }
 
+    mounted(): void {
+        this.retryCheckTimer = window.setInterval(() => this.maybeAutoRetry(), RETRY_CHECK_INTERVAL_MS)
+    }
+
+    beforeDestroy(): void {
+        if (this.retryCheckTimer) clearInterval(this.retryCheckTimer)
+    }
+
+    maybeAutoRetry(): void {
+        if (!this.connectingFailed) {
+            this.retryIntervalMs = MIN_RETRY_INTERVAL_MS
+            return
+        }
+
+        if (Date.now() - this.lastRetryAt < this.retryIntervalMs) return
+
+        this.retryIntervalMs = Math.min(this.retryIntervalMs * RETRY_BACKOFF_MULTIPLIER, MAX_RETRY_INTERVAL_MS)
+        this.reconnect()
+    }
+
     reconnect() {
         this.counter++
+        this.lastRetryAt = Date.now()
         this.$store.dispatch('socket/setData', { connectingFailed: false })
         this.$socket.connect()
     }

@@ -2,6 +2,7 @@ import { ActionTree } from 'vuex'
 import { EditorState } from '@/store/editor/types'
 import { RootState } from '@/store/types'
 import axios, { AxiosProgressEvent } from 'axios'
+import httpClient from '@/plugins/httpClient'
 import { sha256 } from 'js-sha256'
 import Vue from 'vue'
 import i18n from '@/plugins/i18n'
@@ -46,7 +47,7 @@ export const actions: ActionTree<EditorState, RootState> = {
         commit('setFilename', payload.filename)
         commit('setPermissions', payload.permissions)
 
-        axios
+        httpClient
             .get(url, {
                 cancelToken: source.token,
                 onDownloadProgress: (progressEvent) =>
@@ -91,7 +92,7 @@ export const actions: ActionTree<EditorState, RootState> = {
         commit('updateCancelTokenSource', source)
         commit('updateLoaderState', true)
 
-        axios
+        httpClient
             .post(url, formData, {
                 cancelToken: source.token,
                 onUploadProgress: (progressEvent) =>

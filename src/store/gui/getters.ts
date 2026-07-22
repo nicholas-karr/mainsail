@@ -106,6 +106,11 @@ export const getters: GetterTree<GuiState, RootState> = {
             allPanels = allPanels.filter((name) => name !== 'led-effects')
         }
 
+        // remove projector panel, if no image_display object exists in Klipper
+        if (!rootState.printer?.image_display) {
+            allPanels = allPanels.filter((name) => name !== 'projector')
+        }
+
         return allPanels
     },
 

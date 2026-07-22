@@ -19,6 +19,7 @@
             <the-screws-tilt-adjust-dialog />
             <the-macro-prompt />
         </template>
+        <the-login-dialog v-else-if="instancesDB === 'moonraker' && authRequired" />
         <the-select-printer-dialog v-else-if="instancesDB !== 'moonraker'" />
         <the-connecting-dialog v-else />
     </v-app>
@@ -33,6 +34,7 @@ import TheTopbar from '@/components/TheTopbar.vue'
 import { Mixins, Watch } from 'vue-property-decorator'
 import TheUpdateDialog from '@/components/TheUpdateDialog.vue'
 import TheConnectingDialog from '@/components/TheConnectingDialog.vue'
+import TheLoginDialog from '@/components/dialogs/TheLoginDialog.vue'
 import TheSelectPrinterDialog from '@/components/TheSelectPrinterDialog.vue'
 import TheEditor from '@/components/TheEditor.vue'
 import { panelToolbarHeight, topbarHeight, navigationItemHeight } from '@/store/variables'
@@ -53,6 +55,7 @@ import { AppRoute } from '@/routes'
         TheEditor,
         TheSelectPrinterDialog,
         TheConnectingDialog,
+        TheLoginDialog,
         TheUpdateDialog,
         TheTopbar,
         TheSidebar,
@@ -74,6 +77,10 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
 
     get naviDrawer(): boolean {
         return this.$store.state.naviDrawer
+    }
+
+    get authRequired(): boolean {
+        return this.$store.getters['auth/isAuthRequired']
     }
 
     get navigationStyle() {

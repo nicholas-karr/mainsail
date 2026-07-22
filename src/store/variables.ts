@@ -121,6 +121,7 @@ export const allDashboardPanels = [
     'mmu',
     'temperature',
     'webcam',
+    'projector',
 ]
 
 export const thumbnailSmallMin = 30
@@ -148,6 +149,15 @@ export const timelapseConsoleFilters = [
  * List of hidden root directories in config files panel
  */
 export const hiddenRootDirectories = ['gcodes', 'timelapse', 'timelapse_frames']
+
+/*
+ * Roots that are safe to walk recursively as soon as a subdirectory is
+ * discovered. These are Moonraker's fixed, bounded roots. Any other
+ * registered root (e.g. a custom directory pointed at a user's home folder)
+ * can be arbitrarily large, so its subdirectories are only fetched once a
+ * user actually browses into them.
+ */
+export const eagerlyExpandedRoots = ['gcodes', 'config', 'logs', 'timelapse']
 
 /*
  * Hide directories

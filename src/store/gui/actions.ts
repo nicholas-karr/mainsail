@@ -6,6 +6,7 @@ import { RootState } from '@/store/types'
 import { getDefaultState } from './index'
 import { excludeKeys, themeDir } from '@/store/variables'
 import { deletePath, isRecord } from '@/plugins/helpers'
+import { authFetch } from '@/plugins/httpClient'
 
 export const actions: ActionTree<GuiState, RootState> = {
     reset({ commit, dispatch }) {
@@ -36,13 +37,13 @@ export const actions: ActionTree<GuiState, RootState> = {
         // delete currentPath if exists
         if (payload.value?.view?.gcodefiles?.currentPath) {
             window.console.debug('remove currentPath from gui namespace')
-            await fetch(mainsailUrl + '&key=view.gcodefiles.currentPath', { method: 'DELETE' })
+            await authFetch(mainsailUrl + '&key=view.gcodefiles.currentPath', { method: 'DELETE' })
         }
 
         // delete currentPath if exists
         if (payload.value?.view?.configfiles?.currentPath) {
             window.console.debug('remove currentPath from gui namespace')
-            await fetch(mainsailUrl + '&key=view.configfiles.currentPath', { method: 'DELETE' })
+            await authFetch(mainsailUrl + '&key=view.configfiles.currentPath', { method: 'DELETE' })
         }
 
         //update cooldownGcode from V2.0.1 to V2.1.0
@@ -50,7 +51,7 @@ export const actions: ActionTree<GuiState, RootState> = {
             window.console.debug('update cooldownGcode to new namespace')
             dispatch('saveSetting', { name: 'presets.cooldownGcode', value: payload.value.cooldownGcode })
 
-            await fetch(mainsailUrl + '&key=cooldownGcode', { method: 'DELETE' })
+            await authFetch(mainsailUrl + '&key=cooldownGcode', { method: 'DELETE' })
             delete payload.value.cooldownGcode
         }
 
@@ -71,7 +72,7 @@ export const actions: ActionTree<GuiState, RootState> = {
             'nonExpandPanels' in payload.value.dashboard &&
             Array.isArray(payload.value.dashboard.nonExpandPanels)
         ) {
-            await fetch(mainsailUrl + '&key=dashboard.nonExpandPanels', { method: 'DELETE' })
+            await authFetch(mainsailUrl + '&key=dashboard.nonExpandPanels', { method: 'DELETE' })
             dispatch('saveSetting', {
                 name: 'dashboard.nonExpandPanels.widescreen',
                 value: payload.value.dashboard.nonExpandPanels,
@@ -122,7 +123,7 @@ export const actions: ActionTree<GuiState, RootState> = {
 
         const urlDefault =
             rootGetters['socket/getUrl'] + '/server/files/config/' + themeDir + '/default.json?time=' + Date.now()
-        const responseDefault = await fetch(urlDefault)
+        const responseDefault = await authFetch(urlDefault)
         let defaults: Record<string, unknown> & { error?: { code?: number } } = {}
         if (responseDefault) {
             defaults = await responseDefault.json()
@@ -134,7 +135,7 @@ export const actions: ActionTree<GuiState, RootState> = {
 
             if (['webcams', 'timelapse'].includes(key) && isRecord(namespaceDefaults)) {
                 for (const key2 of Object.keys(namespaceDefaults)) {
-                    await fetch(baseUrl, {
+                    await authFetch(baseUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -147,7 +148,7 @@ export const actions: ActionTree<GuiState, RootState> = {
                     })
                 }
             } else {
-                await fetch(baseUrl, {
+                await authFetch(baseUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -161,7 +162,7 @@ export const actions: ActionTree<GuiState, RootState> = {
             }
         }
 
-        await fetch(baseUrl, {
+        await authFetch(baseUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -241,7 +242,7 @@ export const actions: ActionTree<GuiState, RootState> = {
 
         let defaults: Record<string, unknown> = {}
         try {
-            defaults = await fetch(urlDefault).then((result) => result.json())
+            defaults = await authFetch(urlDefault).then((result) => result.json())
         } catch (error) {
             window.console.error('Error while fetching/parsing default.json', error)
         }
@@ -250,11 +251,11 @@ export const actions: ActionTree<GuiState, RootState> = {
             if (['maintenance', 'timelapse', 'webcams'].includes(key)) {
                 const url = baseUrl + '?namespace=' + key
 
-                const response = await fetch(url)
+                const response = await authFetch(url)
                 const objects = await response.json()
                 if (objects?.result?.value) {
                     for (const item of Object.keys(objects?.result?.value)) {
-                        await fetch(url + '&key=' + item, { method: 'DELETE' })
+                        await authFetch(url + '&key=' + item, { method: 'DELETE' })
                     }
                 }
 
@@ -262,7 +263,7 @@ export const actions: ActionTree<GuiState, RootState> = {
                     const namespaceDefaults = defaults[key]
                     if (isRecord(namespaceDefaults)) {
                         for (const key2 of Object.keys(namespaceDefaults)) {
-                            await fetch(baseUrl, {
+                            await authFetch(baseUrl, {
                                 method: 'POST',
                                 headers: {
                                     'Content-Type': 'application/json',
@@ -277,16 +278,16 @@ export const actions: ActionTree<GuiState, RootState> = {
                     }
                 }
             } else if (key === 'history_jobs') {
-                await fetch(rootGetters['socket/getUrl'] + '/server/history/job?all=true', { method: 'DELETE' })
+                await authFetch(rootGetters['socket/getUrl'] + '/server/history/job?all=true', { method: 'DELETE' })
             } else if (key === 'history_totals') {
-                await fetch(rootGetters['socket/getUrl'] + '/server/history/reset_totals', { method: 'POST' })
+                await authFetch(rootGetters['socket/getUrl'] + '/server/history/reset_totals', { method: 'POST' })
             } else {
-                await fetch(rootGetters['socket/getUrl'] + '/server/database/item?namespace=mainsail&key=' + key, {
+                await authFetch(rootGetters['socket/getUrl'] + '/server/database/item?namespace=mainsail&key=' + key, {
                     method: 'DELETE',
                 })
 
                 if (key in defaults) {
-                    await fetch(baseUrl, {
+                    await authFetch(baseUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -307,7 +308,9 @@ export const actions: ActionTree<GuiState, RootState> = {
     async backupMoonrakerDB({ rootGetters }, payload) {
         const backup: Record<string, Record<string, unknown>> = {}
 
-        const responseMainsail = await fetch(rootGetters['socket/getUrl'] + '/server/database/item?namespace=mainsail')
+        const responseMainsail = await authFetch(
+            rootGetters['socket/getUrl'] + '/server/database/item?namespace=mainsail'
+        )
         const objectsMainsail = await responseMainsail.json()
         const mainsailDb = (objectsMainsail?.result?.value ?? {}) as Record<string, unknown>
 
@@ -315,7 +318,7 @@ export const actions: ActionTree<GuiState, RootState> = {
             if (['timelapse', 'webcams'].includes(key)) {
                 const url = rootGetters['socket/getUrl'] + '/server/database/item?namespace=' + key
 
-                const response = await fetch(url)
+                const response = await authFetch(url)
                 const objects = await response.json()
                 if (isRecord(objects?.result?.value)) backup[key] = { ...objects?.result?.value }
             } else {
@@ -345,13 +348,13 @@ export const actions: ActionTree<GuiState, RootState> = {
     async restoreMoonrakerDB({ rootGetters }, payload) {
         const baseUrl = rootGetters['socket/getUrl'] + '/server/database/item'
         const mainsailUrl = baseUrl + '?namespace=mainsail'
-        const responseNamespaces = await fetch(rootGetters['socket/getUrl'] + '/server/database/list')
+        const responseNamespaces = await authFetch(rootGetters['socket/getUrl'] + '/server/database/list')
         const objectsNamespaces = await responseNamespaces.json()
         const namespacesArray = objectsNamespaces?.result?.namespaces ?? []
         let mainsailArray: string[] = []
 
         if (namespacesArray.includes('mainsail')) {
-            const responseMainsail = await fetch(mainsailUrl)
+            const responseMainsail = await authFetch(mainsailUrl)
             const objectsMainsail = await responseMainsail.json()
             mainsailArray = Object.keys(objectsMainsail?.result?.value ?? {})
         }
@@ -360,18 +363,18 @@ export const actions: ActionTree<GuiState, RootState> = {
             if (['timelapse', 'webcams'].includes(key)) {
                 if (namespacesArray.includes(key)) {
                     const url = baseUrl + '?namespace=' + key
-                    const response = await fetch(url)
+                    const response = await authFetch(url)
                     const objects = await response.json()
                     if (objects?.result?.value) {
                         for (const item of Object.keys(objects?.result?.value)) {
-                            await fetch(url + '&key=' + item, { method: 'DELETE' })
+                            await authFetch(url + '&key=' + item, { method: 'DELETE' })
                         }
                     }
                 }
 
                 for (const key2 of Object.keys(payload.restoreObjects[key])) {
                     const value = payload.restoreObjects[key][key2]
-                    await fetch(baseUrl, {
+                    await authFetch(baseUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -384,8 +387,8 @@ export const actions: ActionTree<GuiState, RootState> = {
                     })
                 }
             } else {
-                if (mainsailArray.includes(key)) await fetch(mainsailUrl + '&key=' + key, { method: 'DELETE' })
-                await fetch(mainsailUrl, {
+                if (mainsailArray.includes(key)) await authFetch(mainsailUrl + '&key=' + key, { method: 'DELETE' })
+                await authFetch(mainsailUrl, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

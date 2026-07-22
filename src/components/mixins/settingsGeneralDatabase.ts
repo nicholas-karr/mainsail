@@ -1,6 +1,7 @@
 import Component from 'vue-class-component'
 import BaseMixin from './base'
 import { TranslateResult } from 'vue-i18n'
+import { authFetch } from '@/plugins/httpClient'
 
 @Component
 export default class SettingsGeneralDatabase extends BaseMixin {
@@ -78,7 +79,7 @@ export default class SettingsGeneralDatabase extends BaseMixin {
 
         // load DB namespaces from moonraker
         const urlRequestDbList = this.$store.getters['socket/getUrl'] + '/server/database/list'
-        const availableNamespaces = await fetch(urlRequestDbList)
+        const availableNamespaces = await authFetch(urlRequestDbList)
             // read json
             .then((response) => response?.json())
             // extract result namespaces
@@ -92,7 +93,7 @@ export default class SettingsGeneralDatabase extends BaseMixin {
         if (availableNamespaces.includes('mainsail')) {
             const urlRequestMainsailNamespace =
                 this.$store.getters['socket/getUrl'] + '/server/database/item?namespace=mainsail'
-            backupableNamespaces = await fetch(urlRequestMainsailNamespace)
+            backupableNamespaces = await authFetch(urlRequestMainsailNamespace)
                 // read json
                 .then((response) => response?.json())
                 // extract result object

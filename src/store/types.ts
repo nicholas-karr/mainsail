@@ -3,6 +3,8 @@ import { ServerState } from '@/store/server/types'
 import { PrinterState } from '@/store/printer/types'
 import { GuiState } from '@/store/gui/types'
 import { EditorState } from '@/store/editor/types'
+import { AuthState } from '@/store/auth/types'
+import { PresenceState } from '@/store/presence/types'
 
 export interface RootState {
     packageVersion: string
@@ -11,6 +13,8 @@ export interface RootState {
     instancesDB: 'moonraker' | 'browser' | 'json'
     configInstances: ConfigJsonInstance[]
 
+    auth?: AuthState
+    presence?: PresenceState
     socket?: SocketState
     gui?: GuiState
     printer?: PrinterState

@@ -14,6 +14,7 @@ import BaseMixin from '@/components/mixins/base'
 import { FileStateGcodefile } from '@/store/files/types'
 import { defaultBigThumbnailBackground, thumbnailBigMin } from '@/store/variables'
 import { escapePath } from '@/plugins/helpers'
+import { withAuthToken } from '@/plugins/httpClient'
 
 @Component
 export default class StartPrintDialogThumbnail extends Mixins(BaseMixin) {
@@ -57,7 +58,7 @@ export default class StartPrintDialogThumbnail extends Mixins(BaseMixin) {
         baseArray.push(escapePath(this.bigThumbnail.relative_path))
         const baseUrl = baseArray.join('/')
 
-        return `${baseUrl}?timestamp=${this.fileTimestamp}`
+        return withAuthToken(`${baseUrl}?timestamp=${this.fileTimestamp}`)
     }
 
     get maxThumbnailWidth() {

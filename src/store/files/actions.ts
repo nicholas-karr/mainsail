@@ -9,8 +9,9 @@ import {
 } from '@/store/files/types'
 import { RootState } from '@/store/types'
 import i18n from '@/plugins/i18n'
-import { hiddenDirectories, validGcodeExtensions } from '@/store/variables'
+import { eagerlyExpandedRoots, hiddenDirectories, validGcodeExtensions } from '@/store/variables'
 import axios, { AxiosProgressEvent, AxiosResponse } from 'axios'
+import httpClient, { withAuthToken } from '@/plugins/httpClient'
 import { BatchMessage } from '@/plugins/webSocketClient'
 
 export const actions: ActionTree<FileState, RootState> = {
@@ -86,11 +87,17 @@ export const actions: ActionTree<FileState, RootState> = {
                             },
                         })
 
-                        Vue.$socket.emit(
-                            'server.files.get_directory',
-                            { path: requestPath + '/' + dir.dirname },
-                            { action: 'files/getDirectory' }
-                        )
+                        // walking every discovered subdirectory unconditionally caused
+                        // thousands of requests on roots pointed at large/arbitrary
+                        // directory trees; only Moonraker's own fixed roots are small
+                        // and bounded enough to prefetch this way, others are lazy-loaded
+                        if (eagerlyExpandedRoots.includes(root)) {
+                            Vue.$socket.emit(
+                                'server.files.get_directory',
+                                { path: requestPath + '/' + dir.dirname },
+                                { action: 'files/getDirectory' }
+                            )
+                        }
                     }
                 })
         }
@@ -325,7 +332,7 @@ export const actions: ActionTree<FileState, RootState> = {
         await commit('uploadSetShow', true)
 
         return new Promise((resolve) => {
-            axios
+            httpClient
                 .post(apiUrl + '/server/files/upload', formData, {
                     cancelToken: cancelTokenSource.token,
                     headers: { 'Content-Type': 'multipart/form-data' },
@@ -370,7 +377,7 @@ export const actions: ActionTree<FileState, RootState> = {
     downloadZip({ rootGetters }, payload) {
         const apiUrl = rootGetters['socket/getUrl']
         const url = `${apiUrl}/server/files/${payload.destination.root}/${encodeURI(payload.destination.path)}`
-        window.open(url)
+        window.open(withAuthToken(url))
     },
 
     rolloverLog(_, payload) {

@@ -38,6 +38,7 @@ import { mdiFile, mdiFolder } from '@mdi/js'
 import { defaultBigThumbnailBackground, thumbnailBigMin, thumbnailSmallMax, thumbnailSmallMin } from '@/store/variables'
 import { escapePath } from '@/plugins/helpers'
 import { ServerJobQueueStateJob } from '@/store/server/jobQueue/types'
+import { withAuthToken } from '@/plugins/httpClient'
 
 @Component
 export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
@@ -121,7 +122,7 @@ export default class GcodefilesThumbnail extends Mixins(BaseMixin) {
         baseArray.push(escapePath(relativePath))
         const baseUrl = baseArray.join('/')
 
-        return `${baseUrl}?timestamp=${this.fileTimestamp}`
+        return withAuthToken(`${baseUrl}?timestamp=${this.fileTimestamp}`)
     }
 }
 </script>

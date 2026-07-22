@@ -31,6 +31,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { RPCResult } from '@/types/moonraker'
 import type { UsbDevice } from '@/types/moonraker/MachineRPC'
+import { authFetch } from '@/plugins/httpClient'
 
 @Component
 export default class DevicesDialogUsb extends Mixins(BaseMixin) {
@@ -49,7 +50,7 @@ export default class DevicesDialogUsb extends Mixins(BaseMixin) {
     async refresh() {
         this.loading = true
 
-        this.devices = await fetch(this.apiUrl + '/machine/peripherals/usb')
+        this.devices = await authFetch(this.apiUrl + '/machine/peripherals/usb')
             .then((res) => res.json())
             .then((res: { result?: RPCResult<'machine.peripherals.usb'> }) => res.result?.usb_devices ?? [])
 

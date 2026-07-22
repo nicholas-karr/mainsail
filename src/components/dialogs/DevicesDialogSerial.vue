@@ -33,6 +33,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { RPCResult } from '@/types/moonraker'
 import type { SerialDevice } from '@/types/moonraker/MachineRPC'
+import { authFetch } from '@/plugins/httpClient'
 
 @Component
 export default class DevicesDialogSerial extends Mixins(BaseMixin) {
@@ -51,7 +52,7 @@ export default class DevicesDialogSerial extends Mixins(BaseMixin) {
     async refresh() {
         this.loading = true
 
-        this.devices = await fetch(this.apiUrl + '/machine/peripherals/serial')
+        this.devices = await authFetch(this.apiUrl + '/machine/peripherals/serial')
             .then((res) => res.json())
             .then((res: { result?: RPCResult<'machine.peripherals.serial'> }) => res.result?.serial_devices ?? [])
 

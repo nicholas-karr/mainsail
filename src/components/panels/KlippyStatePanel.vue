@@ -24,23 +24,11 @@
                     </v-col>
                     <!-- LOG DOWNLOAD BUTTONS -->
                     <v-col>
-                        <v-btn
-                            :href="apiUrl + '/server/files/klippy.log'"
-                            small
-                            outlined
-                            text
-                            :class="buttonClasses"
-                            @click="downloadLog">
+                        <v-btn :href="klippyLogHref" small outlined text :class="buttonClasses" @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
                             {{ $t('Panels.KlippyStatePanel.KlipperLog') }}
                         </v-btn>
-                        <v-btn
-                            :href="apiUrl + '/server/files/moonraker.log'"
-                            small
-                            outlined
-                            text
-                            :class="buttonClasses"
-                            @click="downloadLog">
+                        <v-btn :href="moonrakerLogHref" small outlined text :class="buttonClasses" @click="downloadLog">
                             <v-icon class="mr-2">{{ mdiDownload }}</v-icon>
                             {{ $t('Panels.KlippyStatePanel.MoonrakerLog') }}
                         </v-btn>
@@ -87,6 +75,7 @@ import { Mixins } from 'vue-property-decorator'
 import BaseMixin from '../mixins/base'
 import ConnectionStatus from '../ui/ConnectionStatus.vue'
 import Panel from '@/components/ui/Panel.vue'
+import { withAuthToken } from '@/plugins/httpClient'
 import {
     mdiRestart,
     mdiDownload,
@@ -109,6 +98,14 @@ export default class KlippyStatePanel extends Mixins(BaseMixin) {
 
     get klippy_message(): string | null {
         return this.$store.state.server.klippy_message ?? null
+    }
+
+    get klippyLogHref(): string {
+        return withAuthToken(this.apiUrl + '/server/files/klippy.log')
+    }
+
+    get moonrakerLogHref(): string {
+        return withAuthToken(this.apiUrl + '/server/files/moonraker.log')
     }
 
     get messageType(): { color: string; icon: string } {

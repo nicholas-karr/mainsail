@@ -51,6 +51,7 @@ import DevicesDialogCanDevice from '@/components/dialogs/DevicesDialogCanDevice.
 import { mdiInformationVariantCircle } from '@mdi/js'
 import type { RPCResult } from '@/types/moonraker'
 import type { CanDevice } from '@/types/moonraker/MachineRPC'
+import { authFetch } from '@/plugins/httpClient'
 
 @Component({
     components: { DevicesDialogCanDevice },
@@ -68,7 +69,7 @@ export default class DevicesDialogCan extends Mixins(BaseMixin) {
     async refresh() {
         this.loading = true
 
-        this.devices = await fetch(`${this.apiUrl}/machine/peripherals/canbus?interface=${this.name}`)
+        this.devices = await authFetch(`${this.apiUrl}/machine/peripherals/canbus?interface=${this.name}`)
             .then((res) => res.json())
             .then((res: { result?: RPCResult<'machine.peripherals.canbus'> }) => res.result?.can_uuids ?? [])
 

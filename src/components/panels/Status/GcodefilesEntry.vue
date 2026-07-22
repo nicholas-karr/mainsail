@@ -100,6 +100,7 @@ import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { convertPrintStatusIcon, convertPrintStatusIconColor, escapePath, formatPrintTime } from '@/plugins/helpers'
 import GcodefilesThumbnail from '@/components/panels/Gcodefiles/GcodefilesThumbnail.vue'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
+import { withAuthToken } from '@/plugins/httpClient'
 
 @Component({
     components: {
@@ -203,7 +204,7 @@ export default class StatusPanelGcodefilesEntry extends Mixins(BaseMixin, Contro
     downloadFile() {
         const href = this.apiUrl + '/server/files/gcodes/' + escapePath(this.item.filename)
 
-        window.open(href)
+        window.open(withAuthToken(href))
     }
 
     openRenameFileDialog() {

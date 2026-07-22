@@ -89,6 +89,7 @@ import { Debounce } from 'vue-debounce-decorator'
 import { escapePath } from '@/plugins/helpers'
 import { FileStateFileThumbnail } from '@/store/files/types'
 import Vue from 'vue'
+import { withAuthToken } from '@/plugins/httpClient'
 
 @Component({})
 export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
@@ -123,9 +124,11 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
                 }
 
                 if (thumbnail && 'relative_path' in thumbnail) {
-                    return `${this.apiUrl}/server/files/gcodes/${escapePath(
-                        relative_url + thumbnail.relative_path
-                    )}?timestamp=${this.current_file.modified}`
+                    return withAuthToken(
+                        `${this.apiUrl}/server/files/gcodes/${escapePath(
+                            relative_url + thumbnail.relative_path
+                        )}?timestamp=${this.current_file.modified}`
+                    )
                 }
             }
         }
@@ -178,9 +181,11 @@ export default class StatusPanelPrintstatusThumbnail extends Mixins(BaseMixin) {
                 }
 
                 if (thumbnail && 'relative_path' in thumbnail) {
-                    return `${this.apiUrl}/server/files/gcodes/${escapePath(
-                        relative_url + thumbnail.relative_path
-                    )}?timestamp=${this.current_file.modified}`
+                    return withAuthToken(
+                        `${this.apiUrl}/server/files/gcodes/${escapePath(
+                            relative_url + thumbnail.relative_path
+                        )}?timestamp=${this.current_file.modified}`
+                    )
                 }
             }
         }

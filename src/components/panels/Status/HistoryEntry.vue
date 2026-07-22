@@ -96,6 +96,7 @@ import { ServerHistoryStateJobWithCount } from '@/store/server/history/types'
 import { FileStateFileThumbnail } from '@/store/files/types'
 import { convertPrintStatusIcon, escapePath, formatPrintTime } from '@/plugins/helpers'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
+import { withAuthToken } from '@/plugins/httpClient'
 
 @Component({
     components: { StartPrintDialog },
@@ -266,9 +267,11 @@ export default class StatusPanelHistoryEntry extends Mixins(BaseMixin) {
             relative_url = this.job.filename.substring(0, this.job.filename.lastIndexOf('/') + 1)
         }
 
-        return `${this.apiUrl}/server/files/gcodes/${escapePath(relative_url + thumbnail.relative_path)}?timestamp=${
-            this.job.metadata.modified
-        }`
+        return withAuthToken(
+            `${this.apiUrl}/server/files/gcodes/${escapePath(relative_url + thumbnail.relative_path)}?timestamp=${
+                this.job.metadata.modified
+            }`
+        )
     }
 
     mounted() {

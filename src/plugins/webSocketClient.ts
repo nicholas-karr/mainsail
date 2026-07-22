@@ -149,7 +149,10 @@ export class WebSocketClient {
 
     removeWaitById(id: number | null): void {
         const index = this.waits.findIndex((wait: Wait) => wait.id === id)
-        if (index) {
+        // `!== -1`, not truthiness: index 0 is falsy, so a plain `if (index)` silently
+        // skips splicing the oldest pending wait and leaks it (and anything its
+        // resolve/reject closure keeps alive) for the life of the page.
+        if (index !== -1) {
             const wait = this.waits[index]
             if (wait.loading) this.store?.dispatch('socket/removeLoading', { name: wait.loading })
             this.waits.splice(index, 1)

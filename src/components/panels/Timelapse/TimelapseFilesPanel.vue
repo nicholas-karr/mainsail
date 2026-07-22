@@ -330,20 +330,16 @@
                 <v-card-text class="">
                     <v-row>
                         <v-col class="pb-0">
-                            <video :src="apiUrl + '/server/files/' + videoDialogFilename" controls style="width: 100%">
+                            <video :src="videoDialogUrl" controls style="width: 100%">
                                 Sorry, your browser doesn't support embedded videos, but don't worry, you can
-                                <a :href="apiUrl + '/server/files/' + videoDialogFilename">download it</a>
+                                <a :href="videoDialogUrl">download it</a>
                                 and watch it with your favorite video player!
                             </video>
                         </v-col>
                     </v-row>
                     <v-row>
                         <v-col class="text-center">
-                            <v-btn
-                                text
-                                color="primary"
-                                :href="apiUrl + '/server/files/' + videoDialogFilename"
-                                target="_blank">
+                            <v-btn text color="primary" :href="videoDialogUrl" target="_blank">
                                 {{ $t('Timelapse.Download') }}
                             </v-btn>
                         </v-col>
@@ -394,6 +390,7 @@ import {
 } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import type { FocusableRef } from '@/types/vuetify'
+import { withAuthToken } from '@/plugins/httpClient'
 
 interface dialogRenameObject {
     show: boolean
@@ -429,6 +426,10 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
     private search = ''
     private boolVideoDialog = false
     private videoDialogFilename = ''
+
+    get videoDialogUrl(): string {
+        return withAuthToken(this.apiUrl + '/server/files/' + this.videoDialogFilename)
+    }
 
     private dialogCreateDirectory = {
         show: false,
@@ -642,9 +643,11 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         const filename = item.filename.slice(0, item.filename.lastIndexOf('.'))
         const preview = this.files?.find((file) => file.filename === filename + '.jpg')
         if (preview) {
-            return `${this.apiUrl}/server/files/${escapePath(this.currentPath)}/${escapePath(
-                preview.filename
-            )}?timestamp=${preview.modified.getTime()}`
+            return withAuthToken(
+                `${this.apiUrl}/server/files/${escapePath(this.currentPath)}/${escapePath(
+                    preview.filename
+                )}?timestamp=${preview.modified.getTime()}`
+            )
         }
 
         return ''
@@ -696,7 +699,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         const path = this.currentPath + '/' + filename
         const href = this.apiUrl + '/server/files/' + escapePath(path)
 
-        window.open(href)
+        window.open(withAuthToken(href))
     }
 
     async downloadSelectedFiles() {

@@ -25,13 +25,15 @@ export const actions: ActionTree<ServerState, RootState> = {
                 client_name: 'mainsail',
                 version: rootState.packageVersion,
                 type: 'web',
-                url: 'https://github.com/mainsail-crew/mainsail',
+                url: 'https://github.com/nicholas-karr/mainsail',
+                access_token: rootState.auth?.token ?? undefined,
             })
             commit('setConnectionId', connection.connection_id)
         } catch (e: unknown) {
             const message = e instanceof Error ? e.message : String(e)
             if (message === 'Unauthorized') {
                 this.dispatch('socket/setConnectionFailed', message)
+                this.dispatch('auth/handleUnauthorized')
             }
 
             window.console.error('Error while identifying client: ' + message)

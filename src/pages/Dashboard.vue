@@ -99,6 +99,7 @@ import StatusPanel from '@/components/panels/StatusPanel.vue'
 import ToolheadControlPanel from '@/components/panels/ToolheadControlPanel.vue'
 import TemperaturePanel from '@/components/panels/TemperaturePanel.vue'
 import WebcamPanel from '@/components/panels/WebcamPanel.vue'
+import ProjectorPanel from '@/components/panels/ProjectorPanel.vue'
 
 @Component({
     components: {
@@ -118,6 +119,7 @@ import WebcamPanel from '@/components/panels/WebcamPanel.vue'
         ToolheadControlPanel,
         TemperaturePanel,
         WebcamPanel,
+        ProjectorPanel,
     },
 })
 export default class PageDashboard extends Mixins(DashboardMixin) {

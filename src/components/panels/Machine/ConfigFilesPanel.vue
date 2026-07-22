@@ -463,13 +463,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Mixins, Ref } from 'vue-property-decorator'
+import { Component, Mixins, Ref, Watch } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import ThemeMixin from '@/components/mixins/theme'
 import { escapePath, formatFilesize, generateTimestamp, sortFiles } from '@/plugins/helpers'
 import { FileStateFile, FileStateGcodefile } from '@/store/files/types'
-import axios from 'axios'
 import type { CancelTokenSource } from 'axios'
+import httpClient, { authFetch, withAuthToken } from '@/plugins/httpClient'
 import Panel from '@/components/ui/Panel.vue'
 import PathNavigation from '@/components/ui/PathNavigation.vue'
 import { hiddenRootDirectories } from '@/store/variables'
@@ -911,6 +911,15 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         }).toString()
     }
 
+    // non-standard roots no longer prefetch their whole tree eagerly, so a
+    // directory the user actually navigates into may not be loaded yet
+    @Watch('absolutePath', { immediate: true })
+    onAbsolutePathChanged(): void {
+        if (this.directory?.childrens !== undefined) return
+
+        this.refreshFileList()
+    }
+
     refreshFileList() {
         this.$socket.emit(
             'server.files.get_directory',
@@ -938,7 +947,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         const url = `${this.apiUrl}/server/files${this.absolutePath}/${item.filename}?t=${Date.now()}`
 
         if (extension === 'svg') {
-            fetch(url)
+            authFetch(url)
                 .then((res) => res.text())
                 .then((svg) => {
                     this.dialogImage.show = true
@@ -952,7 +961,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         if (['png', 'jpeg', 'jpg', 'gif', 'bmp', 'tif'].includes(extension)) {
             this.dialogImage.show = true
             this.dialogImage.item.name = item.filename
-            this.dialogImage.item.url = url
+            this.dialogImage.item.url = withAuthToken(url)
             return
         }
 
@@ -988,7 +997,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
     private startDownloadFile(filename: string) {
         const filepath = `${this.absolutePath}/${filename}`
         const href = `${this.apiUrl}/server/files${escapePath(filepath)}`
-        window.open(href)
+        window.open(withAuthToken(href))
     }
 
     downloadFile() {
@@ -1103,7 +1112,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
         formData.append('root', this.root)
         if (this.currentPath.length) formData.append('path', this.currentPath.slice(1))
 
-        axios
+        httpClient
             .post(this.apiUrl + '/server/files/upload', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             })

@@ -35,6 +35,7 @@ import { Component, Mixins, Prop } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import type { RPCResult } from '@/types/moonraker'
 import type { LibcameraDevice, V4l2Device } from '@/types/moonraker/MachineRPC'
+import { authFetch } from '@/plugins/httpClient'
 
 @Component
 export default class DevicesDialogVideo extends Mixins(BaseMixin) {
@@ -68,7 +69,7 @@ export default class DevicesDialogVideo extends Mixins(BaseMixin) {
     async refresh() {
         this.loading = true
 
-        const result = await fetch(this.apiUrl + '/machine/peripherals/video')
+        const result = await authFetch(this.apiUrl + '/machine/peripherals/video')
             .then((res) => res.json())
             .then((res: { result?: RPCResult<'machine.peripherals.video'> }) => res.result)
 

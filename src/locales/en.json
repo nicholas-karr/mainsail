@@ -84,6 +84,10 @@
         "TopBar": {
             "CannotUploadTheFile": "Cannot upload the file!",
             "EmergencyStop": "Emergency Stop",
+            "PresenceWarning": {
+                "JustNow": "Another user was active on this printer just now.",
+                "LastActive": "Another user was last active on this printer {time} ago."
+            },
             "SAVE_CONFIG": "SAVE CONFIG",
             "Uploading": "Uploading",
             "UploadOfFileSuccessful": "Upload of {file} successful!",
@@ -93,6 +97,7 @@
             "ConfirmationDialog": {
                 "Description": {
                     "HostReboot": "Rebooting the Host will cause the current print to fail!",
+                    "HostRestartAll": "Restarting all services will cause the current print to fail!",
                     "HostShutdown": "Shutting down the Host will cause the current print to fail!",
                     "KlipperFirmwareRestart": "Restarting the Klipper Firmware will cause the current print to fail!",
                     "KlipperRestart": "Restarting Klipper will cause the current print to fail!",
@@ -103,6 +108,7 @@
                 },
                 "Title": {
                     "HostReboot": "Host Reboot",
+                    "HostRestartAll": "Restart All",
                     "HostShutdown": "Host Shutdown",
                     "KlipperFirmwareRestart": "Klipper Firmware Restart",
                     "KlipperRestart": "Klipper Restart",
@@ -118,6 +124,7 @@
             "PowerDevices": "Power Devices",
             "Reboot": "Reboot",
             "Restart": "Restart",
+            "RestartAll": "Restart All",
             "ServiceControl": "Service Control",
             "Shutdown": "Shutdown",
             "Start": "Start",
@@ -474,6 +481,13 @@
         "Start": "Start",
         "StartPrint": "Start Job"
     },
+    "Login": {
+        "Headline": "Login",
+        "Hint": "Hint: {hint}",
+        "Password": "Password",
+        "Unlock": "Unlock",
+        "WrongPassword": "Wrong password."
+    },
     "Machine": {
         "ConfigFilesPanel": {
             "AllFiles": "All",
@@ -518,6 +532,25 @@
             "Endstops": "Endstops",
             "open": "OPEN",
             "TRIGGERED": "TRIGGERED"
+        },
+        "FirmwarePanel": {
+            "BuildAll": "Build All",
+            "BuildAndFlashAll": "Build & Flash All",
+            "BuildAndFlashConfirm": "Build and flash ALL firmware targets ({targets})? This stops the klipper service, enters the bootloader on each board in turn, and flashes new firmware. On some boards entering the bootloader (DFU) can briefly power the heater - verify heaters are disconnected or otherwise safe before continuing. Do not do this while a print is running.",
+            "Cancel": "Cancel",
+            "Device": "Device",
+            "Firmware": "Firmware",
+            "NoTargets": "No firmware targets configured.",
+            "Preset": "Preset",
+            "Status": "Status",
+            "StatusBuilding": "Building…",
+            "StatusBuildingAndFlashing": "Building & flashing…",
+            "StatusDone": "Done",
+            "StatusError": "Error",
+            "StatusIdle": "Idle",
+            "Target": "Target",
+            "Unknown": "Unknown (MCU disconnected)",
+            "UpToDate": "Up to date"
         },
         "LogfilesPanel": {
             "Accept": "accept",
@@ -954,6 +987,25 @@
             "Off": "Off",
             "On": "On",
             "PowerControl": "Power Control"
+        },
+        "ProjectorPanel": {
+            "Available": "Available",
+            "Black": "Black",
+            "Content": "Content",
+            "Display": "Display",
+            "Displays": "Displays",
+            "Headline": "Projector",
+            "Idle": "Idle",
+            "LastActive": "Last Active",
+            "NotArmed": "Not armed",
+            "Off": "Off",
+            "OffIn": "Off in {duration}",
+            "Offline": "Offline",
+            "OnNoDisplay": "ON (no display)",
+            "Ready": "Ready",
+            "Resolution": "Resolution",
+            "Showing": "Showing",
+            "Standby": "Standby"
         },
         "SpoolmanPanel": {
             "ActiveSpool": "Active Spool",

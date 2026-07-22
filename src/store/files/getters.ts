@@ -9,6 +9,7 @@ import { GetterTree } from 'vuex'
 import { FileState, FileStateFile, FileStateGcodefile } from '@/store/files/types'
 import { ServerHistoryStateJob } from '@/store/server/history/types'
 import { escapePath } from '@/plugins/helpers'
+import { withAuthToken } from '@/plugins/httpClient'
 import { RootState } from '@/store/types'
 
 export const getters: GetterTree<FileState, RootState> = {
@@ -171,9 +172,11 @@ export const getters: GetterTree<FileState, RootState> = {
         )
         if (!file) return null
 
-        return `${rootGetters['socket/getUrl']}/server/files/config/${themeDir}/${
-            file.filename
-        }?timestamp=${file.modified.getTime()}`
+        return withAuthToken(
+            `${rootGetters['socket/getUrl']}/server/files/config/${themeDir}/${
+                file.filename
+            }?timestamp=${file.modified.getTime()}`
+        )
     },
 
     getSidebarLogo: (state, getters) => {
@@ -257,9 +260,11 @@ export const getters: GetterTree<FileState, RootState> = {
             )
 
             if (thumbnail && 'relative_path' in thumbnail) {
-                return `${rootGetters['socket/getUrl']}/server/files/${escapePath(currentPath)}/${escapePath(
-                    thumbnail.relative_path
-                )}?timestamp=${item.modified.getTime()}`
+                return withAuthToken(
+                    `${rootGetters['socket/getUrl']}/server/files/${escapePath(currentPath)}/${escapePath(
+                        thumbnail.relative_path
+                    )}?timestamp=${item.modified.getTime()}`
+                )
             }
         }
 
@@ -271,9 +276,11 @@ export const getters: GetterTree<FileState, RootState> = {
             const thumbnail = item.thumbnails.find((thumb) => thumb.width >= thumbnailBigMin)
 
             if (thumbnail && 'relative_path' in thumbnail) {
-                return `${rootGetters['socket/getUrl']}/server/files/${escapePath(currentPath)}/${escapePath(
-                    thumbnail.relative_path
-                )}?timestamp=${item.modified.getTime()}`
+                return withAuthToken(
+                    `${rootGetters['socket/getUrl']}/server/files/${escapePath(currentPath)}/${escapePath(
+                        thumbnail.relative_path
+                    )}?timestamp=${item.modified.getTime()}`
+                )
             }
         }
 

@@ -55,6 +55,7 @@
             </v-btn>
             <the-notification-menu />
             <the-settings-menu />
+            <the-presence-warning />
             <the-top-corner-menu />
         </v-app-bar>
         <v-snackbar v-model="uploadSnackbar.status" :timeout="-1" fixed right bottom>
@@ -79,6 +80,7 @@ import BaseMixin from '@/components/mixins/base'
 import { validGcodeExtensions } from '@/store/variables'
 import Component from 'vue-class-component'
 import axios, { AxiosProgressEvent, CancelTokenSource } from 'axios'
+import httpClient from '@/plugins/httpClient'
 import { formatFilesize } from '@/plugins/helpers'
 import TheTopCornerMenu from '@/components/TheTopCornerMenu.vue'
 import TheSettingsMenu from '@/components/TheSettingsMenu.vue'
@@ -86,6 +88,7 @@ import Panel from '@/components/ui/Panel.vue'
 import PrinterSelector from '@/components/ui/PrinterSelector.vue'
 import MainsailLogo from '@/components/ui/MainsailLogo.vue'
 import TheNotificationMenu from '@/components/notifications/TheNotificationMenu.vue'
+import ThePresenceWarning from '@/components/ThePresenceWarning.vue'
 import { topbarHeight } from '@/store/variables'
 import { mdiAlertOctagonOutline, mdiContentSave, mdiFileUpload, mdiClose, mdiCloseThick } from '@mdi/js'
 import EmergencyStopDialog from '@/components/dialogs/EmergencyStopDialog.vue'
@@ -111,6 +114,7 @@ type uploadSnackbar = {
         PrinterSelector,
         MainsailLogo,
         TheNotificationMenu,
+        ThePresenceWarning,
     },
 })
 export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
@@ -286,7 +290,7 @@ export default class TheTopbar extends Mixins(BaseMixin, ThemeMixin) {
 
         return new Promise((resolve) => {
             this.uploadSnackbar.cancelTokenSource = axios.CancelToken.source()
-            axios
+            httpClient
                 .post(this.apiUrl + '/server/files/upload', formData, {
                     cancelToken: this.uploadSnackbar.cancelTokenSource.token,
                     headers: { 'Content-Type': 'multipart/form-data' },

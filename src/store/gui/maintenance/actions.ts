@@ -5,6 +5,7 @@ import { RootState } from '@/store/types'
 import { v4 as uuidv4 } from 'uuid'
 import { themeDir } from '@/store/variables'
 import { ServerHistoryState } from '@/store/server/history/types'
+import { authFetch } from '@/plugins/httpClient'
 
 export const actions: ActionTree<GuiMaintenanceState, RootState> = {
     reset({ commit }) {
@@ -23,7 +24,7 @@ export const actions: ActionTree<GuiMaintenanceState, RootState> = {
         const baseUrl = rootGetters['socket/getUrl']
         const url = `${baseUrl}/server/files/config/${themeDir}/maintenance.json?time=${Date.now()}`
 
-        const defaults: MaintenanceJson = await fetch(url)
+        const defaults: MaintenanceJson = await authFetch(url)
             .then((response) => {
                 if (response.status !== 200) return { entries: [] }
 
@@ -48,7 +49,7 @@ export const actions: ActionTree<GuiMaintenanceState, RootState> = {
             return
         }
 
-        const totals: Partial<ServerHistoryState['job_totals']> = await fetch(`${baseUrl}/server/history/totals`)
+        const totals: Partial<ServerHistoryState['job_totals']> = await authFetch(`${baseUrl}/server/history/totals`)
             .then(async (response) => {
                 if (response.status !== 200) return {}
 
