@@ -1,5 +1,7 @@
 <template>
     <v-app :style="cssVars">
+        <!-- outside the connection check below: it has to survive a disconnect to notice it and to remember a dismissed prompt -->
+        <the-service-worker />
         <template v-if="socketIsConnected && guiIsReady">
             <the-sidebar />
             <the-topbar />
@@ -8,7 +10,6 @@
                     <router-view />
                 </v-container>
             </v-main>
-            <the-service-worker />
             <the-update-dialog />
             <the-editor />
             <the-timelapse-rendering-snackbar />
@@ -16,6 +17,7 @@
             <the-upload-snackbar />
             <the-manual-probe-dialog />
             <the-bed-screws-dialog />
+            <the-toolhead-mount-dialog />
             <the-screws-tilt-adjust-dialog />
             <the-macro-prompt />
         </template>
@@ -43,6 +45,7 @@ import TheFullscreenUpload from '@/components/TheFullscreenUpload.vue'
 import TheUploadSnackbar from '@/components/TheUploadSnackbar.vue'
 import TheManualProbeDialog from '@/components/dialogs/TheManualProbeDialog.vue'
 import TheBedScrewsDialog from '@/components/dialogs/TheBedScrewsDialog.vue'
+import TheToolheadMountDialog from '@/components/dialogs/TheToolheadMountDialog.vue'
 import TheScrewsTiltAdjustDialog from '@/components/dialogs/TheScrewsTiltAdjustDialog.vue'
 import { setAndLoadLocale } from './plugins/i18n'
 import TheMacroPrompt from '@/components/dialogs/TheMacroPrompt.vue'
@@ -63,6 +66,7 @@ import { AppRoute } from '@/routes'
         TheUploadSnackbar,
         TheManualProbeDialog,
         TheBedScrewsDialog,
+        TheToolheadMountDialog,
         TheScrewsTiltAdjustDialog,
     },
 })
@@ -409,6 +413,7 @@ export default class App extends Mixins(BaseMixin, ThemeMixin) {
 @import './assets/styles/page.css';
 @import './assets/styles/sidebar.css';
 @import './assets/styles/utils.css';
+@import './assets/styles/materials.css';
 @import './assets/styles/updateManager.css';
 
 :root {

@@ -1,5 +1,5 @@
 import { MutationTree } from 'vuex'
-import { AuthState, authTokenStorageKey } from '@/store/auth/types'
+import { AuthState, authRefreshTokenStorageKey, authTokenStorageKey } from '@/store/auth/types'
 import { setAuthToken } from '@/plugins/httpClient'
 
 export const mutations: MutationTree<AuthState> = {
@@ -11,6 +11,16 @@ export const mutations: MutationTree<AuthState> = {
             localStorage.removeItem(authTokenStorageKey)
         } else {
             localStorage.setItem(authTokenStorageKey, token)
+        }
+    },
+
+    setRefreshToken(state, refreshToken: string | null) {
+        state.refreshToken = refreshToken
+
+        if (refreshToken === null) {
+            localStorage.removeItem(authRefreshTokenStorageKey)
+        } else {
+            localStorage.setItem(authRefreshTokenStorageKey, refreshToken)
         }
     },
 }

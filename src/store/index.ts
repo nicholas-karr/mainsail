@@ -52,6 +52,6 @@ const store = new Vuex.Store({
 })
 
 setAuthToken(store.state.auth?.token ?? null)
-setUnauthorizedHandler(() => store.dispatch('auth/handleUnauthorized'))
+setUnauthorizedHandler((): Promise<boolean> => store.dispatch('auth/handleUnauthorized'))
 
 export default store

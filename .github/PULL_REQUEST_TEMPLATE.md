@@ -33,6 +33,8 @@
   - 📖 Read the Mainsail Code of Conduct: https://github.com/mainsail-crew/mainsail/blob/HEAD/.github/CODE_OF_CONDUCT.md
   - 👷‍♀️ Create small Pull Requests that only address one issue or feature
   - ✅ Provide tests for your changes
+  - 🧪 Run `npm run test:unit`, `npx eslint --max-warnings 0 .` and `npm run format:check` locally - CI runs
+    them on every PR, but catching a failure before you push saves a round trip
   - 📝 Use descriptive commit messages
   - 📗 Update any related documentation and include any relevant screenshots
 

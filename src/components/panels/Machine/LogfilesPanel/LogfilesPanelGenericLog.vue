@@ -13,7 +13,7 @@ import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
 import { FileStateFile } from '@/store/files/types'
 import { mdiDownload } from '@mdi/js'
-import { withAuthToken } from '@/plugins/httpClient'
+import { downloadWithAuth } from '@/plugins/httpClient'
 @Component({
     components: { Panel },
 })
@@ -40,7 +40,7 @@ export default class LogfilesPanel extends Mixins(BaseMixin) {
         let path = '/server/files/logs/'
         if (['klippy', 'moonraker'].includes(this.name)) path = '/server/files/'
 
-        return withAuthToken(this.apiUrl + path + this.filename)
+        return this.apiUrl + path + this.filename
     }
 
     get classes() {
@@ -61,7 +61,7 @@ export default class LogfilesPanel extends Mixins(BaseMixin) {
 
         const target = event.target as HTMLElement | null
         const href = target?.closest('a')?.href ?? ''
-        if (href) window.open(href)
+        if (href) downloadWithAuth(href)
     }
 }
 </script>

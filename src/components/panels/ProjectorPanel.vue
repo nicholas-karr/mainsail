@@ -5,9 +5,53 @@
         :collapsible="true"
         card-class="projector-panel">
         <v-card-text class="pa-0">
-            <div class="px-4 pt-3 pb-1">
-                <v-chip small label :color="statusChipColor">{{ statusChipText }}</v-chip>
+            <div class="d-flex align-center flex-wrap px-4 pt-3 pb-1">
+                <v-chip small label :color="statusChipColor" class="mr-3 mb-2">{{ statusChipText }}</v-chip>
+                <v-spacer />
+                <v-btn
+                    small
+                    outlined
+                    class="mr-2 mb-2"
+                    :disabled="!isConnected"
+                    :loading="loadings.includes('projectorPower')"
+                    @click="sendCommand(projectorOn ? 'PROJECTOR_OFF' : 'PROJECTOR_ON', 'projectorPower')">
+                    {{ powerLabel }}
+                </v-btn>
+                <v-btn
+                    small
+                    outlined
+                    class="mr-2 mb-2"
+                    :disabled="!isConnected"
+                    :loading="loadings.includes('projectorClear')"
+                    :title="$t('Panels.ProjectorPanel.BlackScreenHint')"
+                    @click="sendCommand('CLEAR_DISPLAY', 'projectorClear')">
+                    {{ $t('Panels.ProjectorPanel.BlackScreen') }}
+                </v-btn>
+                <v-btn
+                    small
+                    outlined
+                    class="mb-2"
+                    :disabled="!isConnected"
+                    :loading="loadings.includes('projectorStandby')"
+                    :title="$t('Panels.ProjectorPanel.StandbyHint')"
+                    @click="sendCommand('PROJECTOR_STANDBY', 'projectorStandby')">
+                    {{ $t('Panels.ProjectorPanel.Standby') }}
+                </v-btn>
             </div>
+            <v-alert v-if="pauseReason" dense text type="error" class="mx-4 mb-3">
+                <div>{{ $t('Panels.ProjectorPanel.PausedExplanation') }}</div>
+                <div class="text-caption mt-1">{{ pauseReason }}</div>
+                <v-btn small color="error" class="mt-2" @click="resumePrint">
+                    {{ $t('Panels.ProjectorPanel.ResumePrint') }}
+                </v-btn>
+            </v-alert>
+            <v-alert v-else-if="linkError" dense text type="warning" class="mx-4 mb-3">
+                <div>{{ $t('Panels.ProjectorPanel.LinkErrorExplanation') }}</div>
+                <div class="text-caption mt-1">{{ linkError }}</div>
+            </v-alert>
+            <v-alert v-if="isStale" dense text type="warning" class="mx-4 mb-3">
+                {{ $t('Panels.ProjectorPanel.StaleExplanation') }}
+            </v-alert>
             <v-simple-table dense>
                 <tbody>
                     <tr v-for="row in rows" :key="row.label">
@@ -41,6 +85,14 @@ interface ImageDisplayObject {
     last_activity_unix_time?: number
     projector_on?: boolean
     projector_available?: boolean
+    // projector_link_error is a communication failure. projector_declined
+    // means the projector refused a command (e.g. already off) and is not
+    // an error.
+    projector_link_error?: string
+    projector_declined?: string
+    // Why a PROJECTOR_ON timeout paused the print; null once ready.
+    pause_reason?: string
+    status_stale?: boolean
 }
 
 @Component({
@@ -60,8 +112,44 @@ export default class ProjectorPanel extends Mixins(BaseMixin) {
         return this.imageDisplay?.display_count ?? this.imageDisplay?.displays?.length ?? 0
     }
 
+    get linkError(): string | null {
+        return this.imageDisplay?.projector_link_error ?? null
+    }
+
+    get pauseReason(): string | null {
+        return this.imageDisplay?.pause_reason ?? null
+    }
+
+    get isStale(): boolean {
+        return this.imageDisplay?.status_stale === true
+    }
+
+    // The display server answers and the projector's serial link, if it has
+    // one, works. The controls are grayed out otherwise.
+    get isConnected(): boolean {
+        return this.imageDisplay !== null && !this.isStale && !this.linkError
+    }
+
+    get projectorOn(): boolean {
+        return this.imageDisplay?.projector_on === true
+    }
+
+    get powerLabel(): string {
+        if (this.projectorOn) return this.$t('Panels.ProjectorPanel.TurnOff').toString()
+
+        return this.$t('Panels.ProjectorPanel.TurnOn').toString()
+    }
+
+    sendCommand(script: string, loading: string): void {
+        this.$store.dispatch('server/addEvent', { message: script, type: 'command' })
+        this.$socket.emit('printer.gcode.script', { script }, { loading })
+    }
+
     get statusChipColor(): string {
         if (this.imageDisplay === null) return 'error'
+        if (this.pauseReason) return 'error'
+        if (this.linkError) return 'error'
+        if (this.isStale) return 'warning'
         if (this.imageDisplay.display_ready) return 'success'
         if (this.imageDisplay.projector_on) return 'warning'
         if (this.imageDisplay.projector_available) return 'warning'
@@ -71,11 +159,18 @@ export default class ProjectorPanel extends Mixins(BaseMixin) {
 
     get statusChipText(): string {
         if (this.imageDisplay === null) return this.$t('Panels.ProjectorPanel.Offline').toString()
+        if (this.pauseReason) return this.$t('Panels.ProjectorPanel.PrintPaused').toString()
+        if (this.linkError) return this.$t('Panels.ProjectorPanel.LinkError').toString()
+        if (this.isStale) return this.$t('Panels.ProjectorPanel.Stale').toString()
         if (this.imageDisplay.display_ready) return this.$t('Panels.ProjectorPanel.Ready').toString()
         if (this.imageDisplay.projector_on) return this.$t('Panels.ProjectorPanel.OnNoDisplay').toString()
         if (this.imageDisplay.projector_available) return this.$t('Panels.ProjectorPanel.Available').toString()
 
         return this.$t('Panels.ProjectorPanel.Off').toString()
+    }
+
+    resumePrint(): void {
+        this.$store.dispatch('printer/sendGcode', 'RESUME')
     }
 
     get standbyText(): string {

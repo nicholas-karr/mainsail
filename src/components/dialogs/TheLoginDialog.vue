@@ -55,23 +55,30 @@ export default class TheLoginDialog extends Mixins(BaseMixin, ThemeMixin) {
             this.hint = ''
         }
 
-        // Lets an admin share a one-click login link (e.g.
-        // https://printer.example.com/?password=xxx). Scrubbed from the
-        // address bar immediately, before the login request even goes out,
-        // so it doesn't linger in browser history or get shared again by
-        // accident if the page is reloaded or the URL is copied - whether
-        // the login itself succeeds or fails.
-        const params = new URLSearchParams(window.location.search)
-        const urlPassword = params.get('password')
-        if (urlPassword) {
-            params.delete('password')
-            const query = params.toString()
-            const newUrl = window.location.pathname + (query ? `?${query}` : '') + window.location.hash
-            window.history.replaceState({}, '', newUrl)
+        await this.loginFromAddress()
+    }
 
-            this.password = urlPassword
-            await this.submit()
+    // Logs in with a password from the address (#password=...). A fragment
+    // is never sent to the server. The password is removed from the address
+    // before submitting.
+    async loginFromAddress(): Promise<void> {
+        const url = new URL(window.location.href)
+        const hashParams = new URLSearchParams(url.hash.slice(1))
+
+        // ?password= also works; the server has already seen it anyway.
+        const urlPassword = hashParams.get('password') || url.searchParams.get('password')
+        if (!urlPassword) return
+
+        // Remove only the password from the address.
+        if (hashParams.has('password')) {
+            hashParams.delete('password')
+            url.hash = hashParams.toString()
         }
+        url.searchParams.delete('password')
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+
+        this.password = urlPassword
+        await this.submit()
     }
 
     async submit(): Promise<void> {

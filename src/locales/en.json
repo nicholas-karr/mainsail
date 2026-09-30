@@ -1,5 +1,6 @@
 {
     "App": {
+        "DownloadFailed": "Download failed: {message}",
         "Notifications": {
             "BrowserWarnings": {
                 "Description": "{name} is outdated and not fully supported. The current version is {version}, but Mainsail requires version {minVersion} or higher.",
@@ -51,9 +52,7 @@
             "Copied": "Copied"
         },
         "TheServiceWorker": {
-            "DescriptionNeedUpdate": "The local cache is outdated and needs to be updated. Please click on the button below to update the cache.",
-            "TitleNeedUpdate": "PWA needs update",
-            "Update": "update"
+            "NewVersionConfirm": "A new version of the interface is available. Reload now?"
         },
         "ThrottledStates": {
             "DescriptionCurrentlyThrottled": "rPi ARM core(s) are currently throttled down.",
@@ -783,6 +782,41 @@
             "Headline": "Macros",
             "Send": "send"
         },
+        "MaterialsPanel": {
+            "AddMaterial": "Add material",
+            "Amount": "Amount",
+            "Assign": "Assign",
+            "Cancel": "Cancel",
+            "Channel": "Channel {index}",
+            "Clear": "Clear",
+            "ClearSlotQuestion": "Clear this slot's material, amount, comments, and history? This cannot be undone.",
+            "Color": "Color",
+            "Comments": "Comments",
+            "ContainerHeight": "Container height",
+            "Covered": "Covered",
+            "DateInserted": "Date inserted",
+            "Delete": "Delete",
+            "DeleteDefinitionQuestion": "Delete material \"{name}\"? This cannot be undone.",
+            "DisplayName": "Display name",
+            "DuplicateMaterialId": "A material with ID \"{id}\" already exists.",
+            "Edit": "Edit",
+            "Empty": "Empty",
+            "Filled": "{filled}/{total} filled",
+            "Headline": "Materials",
+            "Id": "ID",
+            "Key": "Key",
+            "ManageMaterials": "Manage materials",
+            "Material": "Material",
+            "NoMaterials": "No materials defined yet.",
+            "None": "None",
+            "Properties": "Properties",
+            "RequestFailed": "Materials request failed",
+            "Save": "Save",
+            "UncoveredFor": "Uncovered for {duration}",
+            "UncoveredMinutes": "Uncovered for (minutes)",
+            "Unknown": "Unknown",
+            "Value": "Value"
+        },
         "MiniconsolePanel": {
             "Autoscroll": "Autoscroll",
             "Headline": "Console",
@@ -991,21 +1025,33 @@
         "ProjectorPanel": {
             "Available": "Available",
             "Black": "Black",
+            "BlackScreen": "Black Screen",
+            "BlackScreenHint": "Show black on the projector",
             "Content": "Content",
             "Display": "Display",
             "Displays": "Displays",
             "Headline": "Projector",
             "Idle": "Idle",
             "LastActive": "Last Active",
+            "LinkError": "Link Error",
+            "LinkErrorExplanation": "The projector's serial control link is down. This does not affect a print that's already running, but the projector can't be turned on/off or checked until it's fixed.",
             "NotArmed": "Not armed",
             "Off": "Off",
             "OffIn": "Off in {duration}",
             "Offline": "Offline",
             "OnNoDisplay": "ON (no display)",
+            "PausedExplanation": "The print paused itself because the projector didn't respond in time. Fix the connection below, then resume - the printer will re-check the projector before continuing, so it's safe to try even if it isn't fixed yet.",
+            "PrintPaused": "Print Paused",
             "Ready": "Ready",
             "Resolution": "Resolution",
+            "ResumePrint": "Resume Print",
             "Showing": "Showing",
-            "Standby": "Standby"
+            "Stale": "Status Stale",
+            "StaleExplanation": "This status hasn't updated recently - the display server may be unresponsive. The numbers below may be out of date.",
+            "Standby": "Standby",
+            "StandbyHint": "Turn the projector off in 5 minutes unless it is used again",
+            "TurnOff": "Turn Off",
+            "TurnOn": "Turn On"
         },
         "SpoolmanPanel": {
             "ActiveSpool": "Active Spool",
@@ -1127,6 +1173,34 @@
             "SpeedFactor": "Speed factor",
             "ZOffset": "Z-Offset",
             "ZTilt": "Z-Tilt"
+        },
+        "ToolheadsPanel": {
+            "Dock": "Dock {index}",
+            "DockLabel": "Dock",
+            "Docks": "Docks",
+            "EditLocked": "Toolheads cannot be changed while a print is running or a change is in progress.",
+            "EmptyDock": "Empty",
+            "FollowsMcu": "Follows the connection of mcu {mcu}",
+            "Headline": "Toolheads",
+            "Mount": "Mount",
+            "MountTooltip": "Exchange automatically: the printer drops off the current toolhead and picks this one up",
+            "MoveDockDown": "Move to the next dock",
+            "MoveDockUp": "Move to the previous dock",
+            "NoMaterials": "This toolhead has no material slots.",
+            "NoOwnedMaterials": "No materials",
+            "State": "State",
+            "StateDescriptions": {
+                "disconnected": "Unplugged from the printer",
+                "docked": "Parked in a dock",
+                "mounted": "On the carriage, used for printing",
+                "unmounted": "Set aside, off the carriage and not in a dock"
+            },
+            "States": {
+                "disconnected": "Disconnected",
+                "docked": "Docked",
+                "mounted": "Mounted",
+                "unmounted": "Unmounted"
+            }
         },
         "WebcamPanel": {
             "All": "All",
@@ -1499,8 +1573,6 @@
             "RulesPositive": "Value must be positive!",
             "RulesRequired": "Value is required!",
             "RulesZeroAndPositive": "Value must be 0 or greater!",
-            "SaveFrames": "Save Frames",
-            "SaveFramesDescription": "Save the frames to a zip-file for external rendering",
             "SelectWebcam": "Select webcam...",
             "StreamDelayCompensation": "Stream Delay Compensation",
             "StreamDelayCompensationDescription": "Delay frame capture",
@@ -1681,7 +1753,6 @@
         "RenameFile": "Rename File",
         "Render": "render",
         "RenderSettings": "Render Settings",
-        "SaveFrames": "Save frames",
         "Search": "search",
         "StartRender": "start render",
         "Status": "Status",
@@ -1696,5 +1767,20 @@
         "Variable": "Variable",
         "Video": "Video"
     },
-    "title": "English"
+    "title": "English",
+    "ToolheadMount": {
+        "Cancel": "Cancel",
+        "CancelWarning": "Cancelling stops the print.",
+        "Confirm": "I have mounted it",
+        "Disconnected": "Unplugged (disconnected)",
+        "DockedIn": "Docked in dock {index}",
+        "Headline": "Mount a toolhead",
+        "Needed": "{name} is needed. Mount it on the carriage now.",
+        "NeededFor": "{name} holds {material}, which the print needs. Mount it on the carriage now.",
+        "NoMove": "The printer will not move while it waits. Confirm only after the toolhead is on the carriage.",
+        "RemoveFirst": "Take {name} off the carriage first.",
+        "RequestFailed": "The request failed",
+        "Unmounted": "Set aside (unmounted)",
+        "WhereDidItGo": "Where did {name} go?"
+    }
 }

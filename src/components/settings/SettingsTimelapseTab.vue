@@ -82,17 +82,6 @@
                 </settings-row>
                 <v-divider class="my-2" />
                 <settings-row
-                    :title="$t('Settings.TimelapseTab.SaveFrames')"
-                    :sub-title="$t('Settings.TimelapseTab.SaveFramesDescription')"
-                    :dynamic-slot-width="true">
-                    <v-switch
-                        v-model="saveframes"
-                        hide-details
-                        class="mt-0"
-                        :disabled="blockedsettings.includes('saveframes')" />
-                </settings-row>
-                <v-divider class="my-2" />
-                <settings-row
                     :title="$t('Settings.TimelapseTab.StreamDelayCompensation')"
                     :sub-title="$t('Settings.TimelapseTab.StreamDelayCompensationDescription')">
                     <v-text-field
@@ -621,14 +610,6 @@ export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
 
     set autorender(newVal) {
         this.$store.dispatch('server/timelapse/saveSetting', { autorender: newVal })
-    }
-
-    get saveframes() {
-        return this.$store.state.server.timelapse.settings.saveframes
-    }
-
-    set saveframes(newVal) {
-        this.$store.dispatch('server/timelapse/saveSetting', { saveframes: newVal })
     }
 
     get stream_delay_compensation() {

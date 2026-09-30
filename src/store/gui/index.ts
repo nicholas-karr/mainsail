@@ -76,6 +76,8 @@ export const getDefaultState = (): GuiState => {
                 { name: 'macros', visible: true },
                 { name: 'machine-settings', visible: true },
                 { name: 'miscellaneous', visible: true },
+                { name: 'toolheads', visible: true },
+                { name: 'materials', visible: true },
                 { name: 'temperature', visible: true },
                 { name: 'miniconsole', visible: false },
             ],
@@ -88,6 +90,8 @@ export const getDefaultState = (): GuiState => {
                 { name: 'miscellaneous', visible: true },
             ],
             tabletLayout2: [
+                { name: 'toolheads', visible: true },
+                { name: 'materials', visible: true },
                 { name: 'temperature', visible: true },
                 { name: 'miniconsole', visible: true },
             ],
@@ -100,6 +104,8 @@ export const getDefaultState = (): GuiState => {
                 { name: 'miscellaneous', visible: true },
             ],
             desktopLayout2: [
+                { name: 'toolheads', visible: true },
+                { name: 'materials', visible: true },
                 { name: 'temperature', visible: true },
                 { name: 'miniconsole', visible: true },
             ],
@@ -110,6 +116,8 @@ export const getDefaultState = (): GuiState => {
                 { name: 'miscellaneous', visible: true },
             ],
             widescreenLayout2: [
+                { name: 'toolheads', visible: true },
+                { name: 'materials', visible: true },
                 { name: 'temperature', visible: true },
                 { name: 'machine-settings', visible: true },
             ],

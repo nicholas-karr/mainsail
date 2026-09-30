@@ -13,7 +13,6 @@ export const getDefaultState = (): ServerTimelapseState => {
             mode: 'layermacro',
             autorender: true,
             autorenderOnce: false,
-            saveframes: false,
             stream_delay_compensation: 0.05,
             gcode_verbose: true,
             parkhead: false,

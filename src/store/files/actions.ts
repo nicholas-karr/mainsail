@@ -11,7 +11,7 @@ import { RootState } from '@/store/types'
 import i18n from '@/plugins/i18n'
 import { eagerlyExpandedRoots, hiddenDirectories, validGcodeExtensions } from '@/store/variables'
 import axios, { AxiosProgressEvent, AxiosResponse } from 'axios'
-import httpClient, { withAuthToken } from '@/plugins/httpClient'
+import httpClient, { downloadWithAuth } from '@/plugins/httpClient'
 import { BatchMessage } from '@/plugins/webSocketClient'
 
 export const actions: ActionTree<FileState, RootState> = {
@@ -377,7 +377,7 @@ export const actions: ActionTree<FileState, RootState> = {
     downloadZip({ rootGetters }, payload) {
         const apiUrl = rootGetters['socket/getUrl']
         const url = `${apiUrl}/server/files/${payload.destination.root}/${encodeURI(payload.destination.path)}`
-        window.open(withAuthToken(url))
+        downloadWithAuth(url)
     },
 
     rolloverLog(_, payload) {

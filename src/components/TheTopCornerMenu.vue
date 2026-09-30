@@ -7,13 +7,15 @@
                 </v-btn>
             </template>
             <v-list dense>
-                <v-list-item class="minHeight30 pr-2" link @click="checkDialog(restartAll, 'host', 'restartAll')">
-                    <v-list-item-title>{{ $t('App.TopCornerMenu.RestartAll') }}</v-list-item-title>
-                    <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
-                        <v-icon class="mr-2" small>{{ mdiRestartAlert }}</v-icon>
-                    </v-list-item-action>
-                </v-list-item>
-                <v-divider class="mt-0" />
+                <template v-if="printerServicesAvailable">
+                    <v-list-item class="minHeight30 pr-2" link @click="checkDialog(restartAll, 'host', 'restartAll')">
+                        <v-list-item-title>{{ $t('App.TopCornerMenu.RestartAll') }}</v-list-item-title>
+                        <v-list-item-action class="my-0 d-flex flex-row" style="min-width: auto">
+                            <v-icon class="mr-2" small>{{ mdiRestartAlert }}</v-icon>
+                        </v-list-item-action>
+                    </v-list-item>
+                    <v-divider class="mt-0" />
+                </template>
                 <template v-if="klipperState !== 'disconnected'">
                     <v-subheader class="" style="height: auto">
                         {{ $t('App.TopCornerMenu.KlipperControl') }}
@@ -164,6 +166,10 @@ export default class TheTopCornerMenu extends Mixins(BaseMixin, ServiceMixins) {
         title: '',
         description: '',
         actionButtonText: '',
+    }
+
+    get printerServicesAvailable() {
+        return this.$store.state.server.components.includes('printer_services')
     }
 
     get services() {

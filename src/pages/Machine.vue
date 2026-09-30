@@ -8,7 +8,7 @@
                 <klippy-state-panel></klippy-state-panel>
                 <system-panel></system-panel>
                 <update-panel></update-panel>
-                <firmware-panel></firmware-panel>
+                <firmware-panel v-if="firmwareBuildAvailable"></firmware-panel>
                 <v-row>
                     <v-col v-if="klipperState === 'ready'" class="col-12 col-sm-6 pb-0 pb-md-3">
                         <endstop-panel></endstop-panel>
@@ -42,5 +42,9 @@ import FirmwarePanel from '@/components/panels/Machine/FirmwarePanel.vue'
         FirmwarePanel,
     },
 })
-export default class PageMachine extends Mixins(BaseMixin) {}
+export default class PageMachine extends Mixins(BaseMixin) {
+    get firmwareBuildAvailable() {
+        return this.$store.state.server.components.includes('firmware_build')
+    }
+}
 </script>

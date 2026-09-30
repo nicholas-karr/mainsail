@@ -469,7 +469,7 @@ import ThemeMixin from '@/components/mixins/theme'
 import { escapePath, formatFilesize, generateTimestamp, sortFiles } from '@/plugins/helpers'
 import { FileStateFile, FileStateGcodefile } from '@/store/files/types'
 import type { CancelTokenSource } from 'axios'
-import httpClient, { authFetch, withAuthToken } from '@/plugins/httpClient'
+import httpClient, { authFetch, downloadWithAuth, withAuthToken } from '@/plugins/httpClient'
 import Panel from '@/components/ui/Panel.vue'
 import PathNavigation from '@/components/ui/PathNavigation.vue'
 import { hiddenRootDirectories } from '@/store/variables'
@@ -997,7 +997,7 @@ export default class ConfigFilesPanel extends Mixins(BaseMixin, ThemeMixin) {
     private startDownloadFile(filename: string) {
         const filepath = `${this.absolutePath}/${filename}`
         const href = `${this.apiUrl}/server/files${escapePath(filepath)}`
-        window.open(withAuthToken(href))
+        downloadWithAuth(href)
     }
 
     downloadFile() {

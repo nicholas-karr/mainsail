@@ -111,6 +111,16 @@ export const getters: GetterTree<GuiState, RootState> = {
             allPanels = allPanels.filter((name) => name !== 'projector')
         }
 
+        // remove materials panel, if no materials object exists in Klipper
+        if (!rootState.printer?.materials) {
+            allPanels = allPanels.filter((name) => name !== 'materials')
+        }
+
+        // remove toolheads panel, if no toolheads object exists in Klipper
+        if (!rootState.printer?.toolheads) {
+            allPanels = allPanels.filter((name) => name !== 'toolheads')
+        }
+
         return allPanels
     },
 

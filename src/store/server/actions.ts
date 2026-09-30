@@ -16,7 +16,7 @@ export const actions: ActionTree<ServerState, RootState> = {
         dispatch('updateManager/reset')
     },
 
-    async init({ commit, dispatch, rootState }) {
+    async init({ commit, dispatch, rootState }, payload?: { retry?: boolean }) {
         window.console.debug('init Server')
 
         // identify client
@@ -30,10 +30,18 @@ export const actions: ActionTree<ServerState, RootState> = {
             })
             commit('setConnectionId', connection.connection_id)
         } catch (e: unknown) {
-            const message = e instanceof Error ? e.message : String(e)
-            if (message === 'Unauthorized') {
+            // identify rejects with a plain {code, message} object
+            const message = e instanceof Error ? e.message : ((e as { message?: string })?.message ?? String(e))
+
+            // A bad token gives decode_jwt()'s message (e.g. "JWT Expired",
+            // "Unknown user"); "Unauthorized" means no token. Refresh and
+            // retry once before showing the login screen.
+            if (message === 'Unauthorized' || /JWT|Unknown user/i.test(message)) {
+                if (!payload?.retry && (await this.dispatch('auth/handleUnauthorized'))) {
+                    return dispatch('init', { retry: true })
+                }
+
                 this.dispatch('socket/setConnectionFailed', message)
-                this.dispatch('auth/handleUnauthorized')
             }
 
             window.console.error('Error while identifying client: ' + message)

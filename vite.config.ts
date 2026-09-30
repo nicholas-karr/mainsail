@@ -13,7 +13,8 @@ import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa'
 import postcssNesting from 'postcss-nesting'
 
 const PWAConfig: Partial<VitePWAOptions> = {
-    registerType: 'autoUpdate',
+    // 'prompt' so TheServiceWorker.vue decides when to apply a new build.
+    registerType: 'prompt',
     includeAssets: ['fonts/**/*.woff2', 'img/**/*.svg', 'img/**/*.png'],
     manifest: {
         name: 'Mainsail',
@@ -49,6 +50,9 @@ const PWAConfig: Partial<VitePWAOptions> = {
         ],
     },
     workbox: {
+        // Without this the new worker never controls an open tab, so
+        // registerSW() never reloads the page after an update.
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg}'],
         navigateFallbackDenylist: [/^\/(access|api|printer|server|websocket)/, /^\/webcam[2-4]?/],
         runtimeCaching: [

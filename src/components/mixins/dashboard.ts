@@ -12,6 +12,7 @@ import {
     mdiInformation,
     mdiLedStrip,
     mdiPrinter3dNozzle,
+    mdiPrinter3dNozzleOutline,
     mdiThermometerLines,
     mdiWebcam,
     mdiAdjust,
@@ -82,6 +83,8 @@ export default class DashboardMixin extends BaseMixin {
                 return afcIconLogo
             case 'projector':
                 return mdiProjector
+            case 'toolheads':
+                return mdiPrinter3dNozzleOutline
 
             default:
                 return mdiInformation

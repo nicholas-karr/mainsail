@@ -119,6 +119,8 @@ export const allDashboardPanels = [
     'miscellaneous',
     'spoolman',
     'mmu',
+    'toolheads',
+    'materials',
     'temperature',
     'webcam',
     'projector',

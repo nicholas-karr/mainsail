@@ -1,5 +1,5 @@
 import { Module } from 'vuex'
-import { AuthState, authTokenStorageKey } from '@/store/auth/types'
+import { AuthState, authRefreshTokenStorageKey, authTokenStorageKey } from '@/store/auth/types'
 import { actions } from '@/store/auth/actions'
 import { mutations } from '@/store/auth/mutations'
 import { getters } from '@/store/auth/getters'
@@ -8,6 +8,7 @@ import { RootState } from '@/store/types'
 export const getDefaultState = (): AuthState => {
     return {
         token: localStorage.getItem(authTokenStorageKey),
+        refreshToken: localStorage.getItem(authRefreshTokenStorageKey),
     }
 }
 

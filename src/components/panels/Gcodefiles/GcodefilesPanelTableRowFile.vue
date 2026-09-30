@@ -150,7 +150,7 @@ import GcodefilesPanelTableRowFileMetadataFilaments from '@/components/panels/Gc
 import GcodefilesPanelTableRowFileMetadataSlicer from '@/components/panels/Gcodefiles/GcodefilesPanelTableRowFileMetadataSlicer.vue'
 import GcodefilesPanelTableRowFileMetadataFilamentStrings from '@/components/panels/Gcodefiles/GcodefilesPanelTableRowFileMetadataFilamentStrings.vue'
 import { CLOSE_CONTEXT_MENU, EventBus } from '@/plugins/eventBus'
-import { withAuthToken } from '@/plugins/httpClient'
+import { downloadWithAuth } from '@/plugins/httpClient'
 
 @Component({
     components: {
@@ -262,7 +262,7 @@ export default class GcodefilesPanelTableRowFile extends Mixins(BaseMixin, Contr
         const filename = this.currentPath + '/' + this.item.filename
         const href = this.apiUrl + '/server/files/gcodes' + escapePath(filename)
 
-        window.open(withAuthToken(href))
+        downloadWithAuth(href)
     }
 
     editFile() {

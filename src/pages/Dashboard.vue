@@ -100,6 +100,8 @@ import ToolheadControlPanel from '@/components/panels/ToolheadControlPanel.vue'
 import TemperaturePanel from '@/components/panels/TemperaturePanel.vue'
 import WebcamPanel from '@/components/panels/WebcamPanel.vue'
 import ProjectorPanel from '@/components/panels/ProjectorPanel.vue'
+import MaterialsPanel from '@/components/panels/MaterialsPanel.vue'
+import ToolheadsPanel from '@/components/panels/ToolheadsPanel.vue'
 
 @Component({
     components: {
@@ -115,6 +117,8 @@ import ProjectorPanel from '@/components/panels/ProjectorPanel.vue'
         MiscellaneousPanel,
         SpoolmanPanel,
         MmuPanel,
+        MaterialsPanel,
+        ToolheadsPanel,
         StatusPanel,
         ToolheadControlPanel,
         TemperaturePanel,

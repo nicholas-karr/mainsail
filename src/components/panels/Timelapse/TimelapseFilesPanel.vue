@@ -137,9 +137,6 @@
                             <template v-if="item.isDirectory">
                                 <v-icon width="32">{{ mdiFolder }}</v-icon>
                             </template>
-                            <template v-else-if="item.filename.endsWith('zip')">
-                                <v-icon width="32">{{ mdiFolderZipOutline }}</v-icon>
-                            </template>
                             <template v-else-if="getThumbnail(item)">
                                 <v-tooltip
                                     v-if="!item.isDirectory && getThumbnail(item)"
@@ -382,7 +379,6 @@ import {
     mdiFolderUpload,
     mdiMagnify,
     mdiFile,
-    mdiFolderZipOutline,
     mdiRefresh,
     mdiCloudDownload,
     mdiRenameBox,
@@ -390,7 +386,7 @@ import {
 } from '@mdi/js'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import type { FocusableRef } from '@/types/vuetify'
-import { withAuthToken } from '@/plugins/httpClient'
+import { downloadWithAuth, withAuthToken } from '@/plugins/httpClient'
 
 interface dialogRenameObject {
     show: boolean
@@ -413,7 +409,6 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
     mdiRefresh = mdiRefresh
     mdiFolderUpload = mdiFolderUpload
     mdiFolder = mdiFolder
-    mdiFolderZipOutline = mdiFolderZipOutline
     mdiFile = mdiFile
     mdiCloudDownload = mdiCloudDownload
     mdiRenameBox = mdiRenameBox
@@ -562,7 +557,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
             this.files?.filter((file) => {
                 if (file.isDirectory) return true
 
-                return file.filename.endsWith('mp4') || file.filename.endsWith('zip')
+                return file.filename.endsWith('mp4')
             }) ?? []
         )
     }
@@ -658,9 +653,7 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
             if (force) this.contextMenu.shown = false
 
             if (item.isDirectory) this.currentPath += '/' + item.filename
-            else if (item.filename.endsWith('zip')) {
-                this.downloadFile(item.filename)
-            } else if (item.filename.endsWith('mp4')) {
+            else if (item.filename.endsWith('mp4')) {
                 this.videoDialogFilename = escapePath(`${this.currentPath}/${item.filename}`)
                 this.boolVideoDialog = true
             }
@@ -688,18 +681,11 @@ export default class TimelapseFilesPanel extends Mixins(BaseMixin) {
         }
     }
 
-    existsFramesZip(item: FileStateFile) {
-        const posLastPoint = item.filename.lastIndexOf('.')
-        const zipFilename = item.filename.slice(0, posLastPoint) + '.zip'
-
-        return this.files.findIndex((file) => file.filename === zipFilename) !== -1
-    }
-
     downloadFile(filename: string) {
         const path = this.currentPath + '/' + filename
         const href = this.apiUrl + '/server/files/' + escapePath(path)
 
-        window.open(withAuthToken(href))
+        downloadWithAuth(href)
     }
 
     async downloadSelectedFiles() {

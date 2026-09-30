@@ -75,7 +75,7 @@ import { Mixins } from 'vue-property-decorator'
 import BaseMixin from '../mixins/base'
 import ConnectionStatus from '../ui/ConnectionStatus.vue'
 import Panel from '@/components/ui/Panel.vue'
-import { withAuthToken } from '@/plugins/httpClient'
+import { downloadWithAuth } from '@/plugins/httpClient'
 import {
     mdiRestart,
     mdiDownload,
@@ -101,11 +101,11 @@ export default class KlippyStatePanel extends Mixins(BaseMixin) {
     }
 
     get klippyLogHref(): string {
-        return withAuthToken(this.apiUrl + '/server/files/klippy.log')
+        return this.apiUrl + '/server/files/klippy.log'
     }
 
     get moonrakerLogHref(): string {
-        return withAuthToken(this.apiUrl + '/server/files/moonraker.log')
+        return this.apiUrl + '/server/files/moonraker.log'
     }
 
     get messageType(): { color: string; icon: string } {
@@ -152,7 +152,7 @@ export default class KlippyStatePanel extends Mixins(BaseMixin) {
 
         const target = event.target as HTMLElement | null
         const href = target?.closest('a')?.href ?? ''
-        if (href) window.open(href)
+        if (href) downloadWithAuth(href)
     }
 
     powerOn() {

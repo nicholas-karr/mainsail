@@ -11,19 +11,23 @@ export const getters: GetterTree<ServerState, RootState> = {
 
             if (events.length < 20 && !state.console_cleared_this_session) {
                 const date = events.length ? events[0].date : new Date()
-                let message = ''
+                const text = [
+                    '- Type HELP to get a list of available commands.',
+                    '- Click on the "?" button to get a searchable list.',
+                    '- Commands in the console are clickable and will be placed into the input field.',
+                    '- Use the tab key to complete your inputs. If there are several options, a list is displayed.',
+                    '- Use the ⇵ arrow keys to navigate through the previous entries.',
+                ]
+                    .map((line) => line + '\n')
+                    .join('')
 
-                message += '- Type <a class="command text--blue">HELP</a> to get a list of available commands.\n'
-                message += '- Click on the "?" button to get a searchable list.\n'
-                message += '- Commands in the console are clickable and will be placed into the input field.\n'
-                message +=
-                    '- Use the tab key to complete your inputs. If there are several options, a list is displayed.\n'
-                message += '- Use the ⇵ arrow keys to navigate through the previous entries.\n'
+                // only the rendered text links HELP, so a copy of the plain message carries no markup
+                const formatMessage = text.replace('HELP', '<a class="command text--blue">HELP</a>')
 
                 events.unshift({
                     date: date,
-                    message: message,
-                    formatMessage: formatConsoleMessage(message),
+                    message: text.trim(),
+                    formatMessage: formatConsoleMessage(formatMessage),
                     type: 'response',
                 })
             }

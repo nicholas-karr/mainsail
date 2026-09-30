@@ -41,13 +41,6 @@
                                     @click="boolDialogRendersettings = true">
                                     {{ $t('Timelapse.Render') }}
                                 </v-btn>
-                                <v-btn
-                                    text
-                                    color="primary"
-                                    :loading="loadings.includes('timelapse_saveframes')"
-                                    @click="saveFrames">
-                                    {{ $t('Timelapse.SaveFrames') }}
-                                </v-btn>
                             </v-col>
                         </v-row>
                     </template>
@@ -171,10 +164,6 @@ export default class TimelapseStatusPanel extends Mixins(BaseMixin, TimelapseMix
                 this.camSettings.rotation ?? 0
             ),
         }
-    }
-
-    saveFrames() {
-        this.$socket.emit('machine.timelapse.saveframes', {}, { loading: 'timelapse_saveframes' })
     }
 
     calcRatio() {

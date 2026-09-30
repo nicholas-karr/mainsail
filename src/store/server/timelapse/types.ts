@@ -17,7 +17,6 @@ export interface ServerTimelapseSettingsState {
     camera: string
     autorender: boolean
     autorenderOnce: boolean
-    saveframes: boolean
     stream_delay_compensation: number
     gcode_verbose: boolean
     parkhead: boolean

@@ -72,7 +72,7 @@ import { FileStateFile } from '@/store/files/types'
 import { escapePath, generateTimestamp } from '@/plugins/helpers'
 import ConfirmationDialog from '@/components/dialogs/ConfirmationDialog.vue'
 import { validGcodeExtensions } from '@/store/variables'
-import { withAuthToken } from '@/plugins/httpClient'
+import { downloadWithAuth } from '@/plugins/httpClient'
 
 @Component({
     components: { ConfirmationDialog },
@@ -108,7 +108,7 @@ export default class GcodefilesPanelHeader extends Mixins(BaseMixin, GcodefilesM
         if (this.selectedFiles.length === 1 && !this.selectedFiles[0].isDirectory) {
             const filepath = `${this.currentPath}/${this.selectedFiles[0].filename}`
             const href = `${this.apiUrl}/server/files/gcodes${escapePath(filepath)}`
-            window.open(withAuthToken(href))
+            downloadWithAuth(href)
 
             this.selectedFiles = []
             return
