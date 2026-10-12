@@ -37,6 +37,16 @@
                     @click="sendCommand('PROJECTOR_STANDBY', 'projectorStandby')">
                     {{ $t('Panels.ProjectorPanel.Standby') }}
                 </v-btn>
+                <v-btn
+                    v-if="plateCalibration"
+                    small
+                    outlined
+                    class="ml-2 mb-2"
+                    :disabled="!isConnected"
+                    :title="$t('Panels.ProjectorPanel.CalibrateHint')"
+                    @click="showCalibration = true">
+                    {{ $t('Panels.ProjectorPanel.Calibrate') }}
+                </v-btn>
             </div>
             <v-alert v-if="pauseReason" dense text type="error" class="mx-4 mb-3">
                 <div>{{ $t('Panels.ProjectorPanel.PausedExplanation') }}</div>
@@ -61,6 +71,7 @@
                 </tbody>
             </v-simple-table>
         </v-card-text>
+        <plate-calibration-dialog v-if="plateCalibration" v-model="showCalibration" />
     </panel>
 </template>
 
@@ -68,6 +79,7 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import BaseMixin from '@/components/mixins/base'
 import Panel from '@/components/ui/Panel.vue'
+import PlateCalibrationDialog from '@/components/dialogs/PlateCalibrationDialog.vue'
 import { formatPrintTime } from '@/plugins/helpers'
 import { mdiProjector } from '@mdi/js'
 
@@ -96,10 +108,29 @@ interface ImageDisplayObject {
 }
 
 @Component({
-    components: { Panel },
+    components: { Panel, PlateCalibrationDialog },
 })
 export default class ProjectorPanel extends Mixins(BaseMixin) {
     mdiProjector = mdiProjector
+
+    showCalibration = false
+
+    // Only present when the printer has a [plate_calibration] section
+    get plateCalibration(): { calibrated?: boolean; screen_mismatch?: boolean } | null {
+        return this.$store.state.printer.plate_calibration ?? null
+    }
+
+    get calibrationText(): string {
+        if (this.plateCalibration?.screen_mismatch) {
+            return this.$t('Panels.ProjectorPanel.CalibrationScreenChanged').toString()
+        }
+
+        return this.$t(
+            this.plateCalibration?.calibrated
+                ? 'Panels.ProjectorPanel.CalibrationDone'
+                : 'Panels.ProjectorPanel.CalibrationNone'
+        ).toString()
+    }
 
     // image_display is a Klipper printer object, not a Moonraker component,
     // so its state arrives for free through the same generic printer.objects
@@ -191,7 +222,7 @@ export default class ProjectorPanel extends Mixins(BaseMixin) {
         const display = this.imageDisplay
         const dash = '—'
 
-        return [
+        const rows = [
             { label: this.$t('Panels.ProjectorPanel.Display').toString(), value: display?.window_display_name ?? dash },
             {
                 label: this.$t('Panels.ProjectorPanel.Resolution').toString(),
@@ -226,6 +257,11 @@ export default class ProjectorPanel extends Mixins(BaseMixin) {
                 value: this.formatLastActive(display?.last_activity_unix_time),
             },
         ]
+        if (this.plateCalibration) {
+            rows.push({ label: this.$t('Panels.ProjectorPanel.Calibration').toString(), value: this.calibrationText })
+        }
+
+        return rows
     }
 }
 </script>
