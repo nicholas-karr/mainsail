@@ -121,6 +121,11 @@ export const getters: GetterTree<GuiState, RootState> = {
             allPanels = allPanels.filter((name) => name !== 'toolheads')
         }
 
+        // remove scancam panel, if no scan_camera object exists in Klipper
+        if (!rootState.printer?.scan_camera) {
+            allPanels = allPanels.filter((name) => name !== 'scancam')
+        }
+
         return allPanels
     },
 

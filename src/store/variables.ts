@@ -124,6 +124,7 @@ export const allDashboardPanels = [
     'temperature',
     'webcam',
     'projector',
+    'scancam',
 ]
 
 export const thumbnailSmallMin = 30
