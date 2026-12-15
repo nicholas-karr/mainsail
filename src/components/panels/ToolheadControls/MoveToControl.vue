@@ -38,7 +38,7 @@
                             :step="0.01"
                             :current-pos="gcodePositions.x"
                             :readonly="['printing'].includes(printer_state)"
-                            :disabled="!xAxisHomed"
+                            :disabled="!xAxisHomed || !originSet"
                             @submit="sendCmd" />
                     </v-col>
                     <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
@@ -49,7 +49,7 @@
                             :step="0.01"
                             :current-pos="gcodePositions.y"
                             :readonly="['printing'].includes(printer_state)"
-                            :disabled="!yAxisHomed"
+                            :disabled="!yAxisHomed || !originSet"
                             @submit="sendCmd" />
                     </v-col>
                     <v-col :class="el.is.xsmall ? 'col-12' : 'col-4'">
@@ -60,7 +60,7 @@
                             :step="0.001"
                             :current-pos="gcodePositions.z"
                             :readonly="['printing'].includes(printer_state)"
-                            :disabled="!zAxisHomed"
+                            :disabled="!zAxisHomed || !originSet"
                             @submit="sendCmd" />
                     </v-col>
                 </v-row>

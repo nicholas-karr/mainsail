@@ -568,10 +568,7 @@ export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
         })
 
         output = caseInsensitiveSort(output, 'text')
-
-        if (this.camera === null) {
-            output.unshift({ value: null, text: this.$t('Settings.TimelapseTab.SelectWebcam') })
-        }
+        output.unshift({ value: '', text: this.$t('Settings.TimelapseTab.AllWebcams') })
 
         return output
     }
@@ -853,18 +850,13 @@ export default class SettingsTimelapseTab extends Mixins(BaseMixin) {
     }
 
     get camera() {
-        const value = this.$store.state.server.timelapse.settings.camera ?? null
+        const value = this.$store.state.server.timelapse.settings.camera ?? ''
 
-        if (
-            value === null ||
-            this.blockedsettings.includes('snapshoturl') ||
-            this.availableSnapshotWebcams.length === 0 ||
-            this.availableSnapshotWebcams.find((webcam) => webcam.name === value) === undefined
-        ) {
-            return null
+        if (this.availableSnapshotWebcams.find((webcam) => webcam.name === value) === undefined) {
+            return ''
         }
 
-        return this.$store.state.server.timelapse.settings.camera
+        return value
     }
 
     set camera(newVal) {

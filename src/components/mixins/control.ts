@@ -105,6 +105,13 @@ export default class ControlMixin extends Vue {
         return this.homedAxes.includes('z')
     }
 
+    /**
+     * False while the mounted toolhead cannot be homed and no origin is set
+     */
+    get originSet(): boolean {
+        return this.$store.state.printer?.toolheads?.origin_set ?? true
+    }
+
     get macros() {
         return this.$store.getters['printer/getMacros']
     }
