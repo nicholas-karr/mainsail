@@ -125,6 +125,7 @@ export const allDashboardPanels = [
     'webcam',
     'projector',
     'scancam',
+    'axes',
 ]
 
 export const thumbnailSmallMin = 30

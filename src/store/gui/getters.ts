@@ -70,8 +70,16 @@ export const getters: GetterTree<GuiState, RootState> = {
             allPanels = allPanels.filter((name) => name !== 'extruder-control')
         }
 
-        // remove temperature panel, if sensors < 1
-        const printerTemperatureSensors = rootState.printer?.heaters?.available_sensors ?? []
+        // remove temperature panel, if no sensor reads anything real (lab 12-17): a heater configured only to
+        // satisfy Klipper (no heater wired, temperature_mcu with a -273..999999 range, like Printess's syringe
+        // "extruders") is not a temperature source
+        const settings = rootState.printer?.configfile?.settings ?? {}
+        const printerTemperatureSensors = (rootState.printer?.heaters?.available_sensors ?? []).filter(
+            (name: string) => {
+                const cfg = settings[name.toLowerCase()]
+                return !cfg || !(Number(cfg.max_temp) >= 10000 || Number(cfg.min_temp) <= -273)
+            }
+        )
         if (printerTemperatureSensors.length < 1) {
             allPanels = allPanels.filter((name) => name !== 'temperature')
         }
@@ -121,10 +129,19 @@ export const getters: GetterTree<GuiState, RootState> = {
             allPanels = allPanels.filter((name) => name !== 'toolheads')
         }
 
-        // remove scancam panel, if no scan_camera object exists in Klipper
-        if (!rootState.printer?.scan_camera) {
+        // remove scancam panel, if no scan_camera object exists in Klipper or no microscope webcam is set up
+        // (the same lookup ScancamPanel uses: a webcam named Microscope, or crowsnest cam 3)
+        const microscope = webcams.find(
+            (w: { name: string; stream_url?: string }) =>
+                w.name === 'Microscope' || (w.stream_url ?? '').includes('webcam3')
+        )
+        if (!rootState.printer?.scan_camera || !microscope) {
             allPanels = allPanels.filter((name) => name !== 'scancam')
         }
+
+        // lab 12-17: people run the machine from the panels, not from macro buttons; macros stay one tap away
+        // in the console (type or pick from its list)
+        allPanels = allPanels.filter((name) => name !== 'macros' && !name.startsWith('macrogroup_'))
 
         return allPanels
     },

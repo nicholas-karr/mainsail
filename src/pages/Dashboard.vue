@@ -101,6 +101,7 @@ import TemperaturePanel from '@/components/panels/TemperaturePanel.vue'
 import WebcamPanel from '@/components/panels/WebcamPanel.vue'
 import ProjectorPanel from '@/components/panels/ProjectorPanel.vue'
 import ScancamPanel from '@/components/panels/ScancamPanel.vue'
+import AxesPanel from '@/components/panels/AxesPanel.vue'
 import MaterialsPanel from '@/components/panels/MaterialsPanel.vue'
 import ToolheadsPanel from '@/components/panels/ToolheadsPanel.vue'
 
@@ -126,6 +127,7 @@ import ToolheadsPanel from '@/components/panels/ToolheadsPanel.vue'
         WebcamPanel,
         ProjectorPanel,
         ScancamPanel,
+        AxesPanel,
     },
 })
 export default class PageDashboard extends Mixins(DashboardMixin) {

@@ -70,7 +70,8 @@ export const getDefaultState = (): GuiState => {
                 widescreen: [],
             },
             mobileLayout: [
-                { name: 'webcam', visible: false },
+                { name: 'webcam', visible: true },
+                { name: 'axes', visible: true },
                 { name: 'toolhead-control', visible: true },
                 { name: 'extruder-control', visible: true },
                 { name: 'macros', visible: true },
@@ -83,6 +84,7 @@ export const getDefaultState = (): GuiState => {
             ],
             tabletLayout1: [
                 { name: 'webcam', visible: true },
+                { name: 'axes', visible: true },
                 { name: 'toolhead-control', visible: true },
                 { name: 'extruder-control', visible: true },
                 { name: 'macros', visible: true },
@@ -97,6 +99,7 @@ export const getDefaultState = (): GuiState => {
             ],
             desktopLayout1: [
                 { name: 'webcam', visible: true },
+                { name: 'axes', visible: true },
                 { name: 'toolhead-control', visible: true },
                 { name: 'extruder-control', visible: true },
                 { name: 'macros', visible: true },
@@ -110,6 +113,7 @@ export const getDefaultState = (): GuiState => {
                 { name: 'miniconsole', visible: true },
             ],
             widescreenLayout1: [
+                { name: 'axes', visible: true },
                 { name: 'toolhead-control', visible: true },
                 { name: 'extruder-control', visible: true },
                 { name: 'macros', visible: true },
