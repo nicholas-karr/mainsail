@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Opening Mainsail</title></head>
+<body style="font:16px system-ui,sans-serif;margin:2rem">Opening Mainsail…
+<script>
+// Lab sign-in (BioKalico simple_password_auth): the lab's machine page links here with a one-time key in the
+// fragment (never sent to a server log). Trade it for Mainsail's login tokens, then open Mainsail. A missing,
+// used or expired key just opens Mainsail, which asks for the password as usual.
+(async () => {
+  const key = new URLSearchParams(location.hash.slice(1)).get('k');
+  history.replaceState(null, '', location.pathname);
+  try {
+    if (key) {
+      const r = await fetch('/server/simple_password_auth/lab_login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
+      if (r.ok) {
+        const j = (await r.json()).result;
+        localStorage.setItem('authToken', j.token);
+        localStorage.setItem('authRefreshToken', j.refresh_token);
+      }
+    }
+  } catch (e) { /* the password prompt still works */ }
+  location.replace('/');
+})();
+</script></body></html>
